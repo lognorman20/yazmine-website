@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DEPOSIT_CENTS, findService } from '../src/booking/config.ts'
+import { depositCents, findService } from '../src/booking/config.ts'
 import { addDays, zonedDate } from '../src/booking/slots.ts'
 import { fetchSlots } from './_booking.ts'
 import { POST } from './book.ts'
 
-const service = findService('styling')!
+const service = findService('men-cornrows')!
 
 async function openSlot(): Promise<string> {
   const now = new Date()
@@ -39,9 +39,13 @@ test('preview booking returns the flat demo deposit', async () => {
   const response = await book({})
   assert.equal(response.status, 201)
   const { deposit } = (await response.json()) as { deposit: { amountCents: number; demo: boolean; reference: string } }
-  assert.equal(deposit.amountCents, DEPOSIT_CENTS)
+  assert.equal(deposit.amountCents, 6000)
   assert.equal(deposit.demo, true)
   assert.match(deposit.reference, /^demo_/)
+})
+
+test('services cheaper than the $60 deposit are paid in full up front', () => {
+  assert.equal(depositCents(findService('loc-reattachment')!), 2500)
 })
 
 test('production refuses to book until real payments are connected', async (t) => {

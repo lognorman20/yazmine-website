@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type FormEvent } from 'react'
-import { BOOKABLE_SERVICES, DEPOSIT_CENTS, TIME_ZONE, type BookableService } from '../booking/config'
+import {
+  BOOKABLE_SERVICES,
+  SERVICE_CATEGORIES,
+  TIME_ZONE,
+  depositCents,
+  serviceTitle,
+  type BookableService,
+} from '../booking/config'
 import { BOOKING_WEEK_COUNT, bookingWeek } from '../booking/slots'
 import { formatPrice } from '../data/products'
 import styles from './Booking.module.css'
@@ -253,7 +260,7 @@ export default function Booking() {
     state.step === 'service' || state.step === 'confirmed'
       ? []
       : [
-          state.service.name,
+          serviceTitle(state.service),
           'date' in state ? formatDate(state.date) : null,
           'start' in state ? formatTime(state.start) : null,
         ].filter(Boolean)
@@ -287,27 +294,35 @@ export default function Booking() {
         </p>
 
         {state.step === 'service' && (
-          <ul className={styles.services}>
-            {BOOKABLE_SERVICES.map((service) => (
-              <li key={service.id}>
-                <button
-                  type="button"
-                  className={styles.serviceOption}
-                  onClick={() => dispatch({ type: 'chooseService', service })}
-                >
-                  <span className={styles.serviceText}>
-                    <span className={styles.serviceName}>{service.name}</span>
-                    <span className={styles.serviceMeta}>
-                      {formatDuration(service.durationMinutes)} · {formatPrice(service.priceCents)}
-                    </span>
-                  </span>
-                  <span className={styles.selectLabel} aria-hidden="true">
-                    Select
-                  </span>
-                </button>
-              </li>
+          <div className={styles.categories}>
+            {SERVICE_CATEGORIES.map((category) => (
+              <details key={category} className={styles.category}>
+                <summary className={styles.categoryName}>{category}</summary>
+                <ul className={styles.services}>
+                  {BOOKABLE_SERVICES.filter((service) => service.category === category).map((service) => (
+                    <li key={service.id}>
+                      <button
+                        type="button"
+                        className={styles.serviceOption}
+                        onClick={() => dispatch({ type: 'chooseService', service })}
+                      >
+                        <span className={styles.serviceText}>
+                          <span className={styles.serviceName}>{service.name}</span>
+                          <span className={styles.serviceMeta}>
+                            {formatDuration(service.durationMinutes)} · {formatPrice(service.priceCents)}
+                          </span>
+                          {service.note && <span className={styles.serviceNote}>{service.note}</span>}
+                        </span>
+                        <span className={styles.selectLabel} aria-hidden="true">
+                          Select
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ))}
-          </ul>
+          </div>
         )}
 
         {state.step === 'date' && (
@@ -424,16 +439,16 @@ export default function Booking() {
             <fieldset className={styles.fieldset} disabled={state.step === 'submitting'}>
               <dl className={styles.priceList}>
                 <div>
-                  <dt>{state.service.name}</dt>
+                  <dt>{serviceTitle(state.service)}</dt>
                   <dd>{formatPrice(state.service.priceCents)}</dd>
                 </div>
                 <div className={styles.priceDue}>
                   <dt>Deposit due now</dt>
-                  <dd>{formatPrice(DEPOSIT_CENTS)}</dd>
+                  <dd>{formatPrice(depositCents(state.service))}</dd>
                 </div>
                 <div>
                   <dt>Balance at your appointment</dt>
-                  <dd>{formatPrice(state.service.priceCents - DEPOSIT_CENTS)}</dd>
+                  <dd>{formatPrice(state.service.priceCents - depositCents(state.service))}</dd>
                 </div>
               </dl>
               <label className={styles.check}>
@@ -449,7 +464,7 @@ export default function Booking() {
               <button type="submit" className={styles.primary}>
                 {state.step === 'submitting'
                   ? 'Paying…'
-                  : `Pay ${formatPrice(DEPOSIT_CENTS)} deposit`}
+                  : `Pay ${formatPrice(depositCents(state.service))} deposit`}
               </button>
             </fieldset>
           </form>
@@ -460,7 +475,7 @@ export default function Booking() {
             <dl className={styles.confirmList}>
               <div>
                 <dt>Service</dt>
-                <dd>{state.service.name}</dd>
+                <dd>{serviceTitle(state.service)}</dd>
               </div>
               <div>
                 <dt>When</dt>
