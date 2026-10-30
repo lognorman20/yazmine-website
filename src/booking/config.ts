@@ -28,10 +28,8 @@ export const SLOT_STEP_MINUTES = 30
 export const MIN_LEAD_HOURS = 24
 export const BOOKING_HORIZON_DAYS = 60
 
-/** The flyer's deposit policy: half the service price, paid at booking and taken off the total. */
-export function depositCents(service: BookableService): number {
-  return Math.round(service.priceCents / 2)
-}
+/** Flat deposit for every service, paid at booking and taken off the total. */
+export const DEPOSIT_CENTS = 6000
 
 export function findService(id: string): BookableService | undefined {
   return BOOKABLE_SERVICES.find((service) => service.id === id)

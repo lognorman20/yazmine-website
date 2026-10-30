@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findService } from '../src/booking/config.ts'
+import { DEPOSIT_CENTS, findService } from '../src/booking/config.ts'
 import { addDays, zonedDate } from '../src/booking/slots.ts'
 import { fetchSlots } from './_booking.ts'
 import { POST } from './book.ts'
@@ -35,11 +35,11 @@ test('booking without accepting the deposit policy is rejected', async () => {
   assert.deepEqual(await response.json(), { error: 'invalid_request', field: 'acceptedPolicy' })
 })
 
-test('preview booking returns a demo deposit of half the service price', async () => {
+test('preview booking returns the flat demo deposit', async () => {
   const response = await book({})
   assert.equal(response.status, 201)
   const { deposit } = (await response.json()) as { deposit: { amountCents: number; demo: boolean; reference: string } }
-  assert.equal(deposit.amountCents, service.priceCents / 2)
+  assert.equal(deposit.amountCents, DEPOSIT_CENTS)
   assert.equal(deposit.demo, true)
   assert.match(deposit.reference, /^demo_/)
 })

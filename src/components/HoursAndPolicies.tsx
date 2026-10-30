@@ -9,7 +9,7 @@ const POLICIES = [
   {
     title: 'Deposit',
     body:
-      'All deposits and transactions are final and non-refundable. Deposits are paid through the website. Your deposit is 50% of your service price and will be deducted from your total service amount.',
+      'All deposits and transactions are final and non-refundable. Deposits are paid through the website. Your deposit is $60 and will be deducted from your total service amount.',
   },
   {
     title: 'Payment',

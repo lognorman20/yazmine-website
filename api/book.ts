@@ -1,4 +1,4 @@
-import { TIME_ZONE, depositCents, type BookableService } from '../src/booking/config.ts'
+import { DEPOSIT_CENTS, TIME_ZONE, type BookableService } from '../src/booking/config.ts'
 import { zonedDate } from '../src/booking/slots.ts'
 import { fetchSlots, parseBookableDate, parseService } from './_booking.ts'
 import { insertEvent, isGoogleConfigured, json, serverError } from './_google.ts'
@@ -70,8 +70,8 @@ function formatCents(cents: number): string {
  * Stand-in for Stripe: records the deposit as paid without charging anything.
  * Real payments will move booking into a Stripe Checkout webhook, so the slot is only booked once the deposit clears.
  */
-function demoDeposit(service: BookableService): Deposit {
-  return { amountCents: depositCents(service), reference: `demo_${crypto.randomUUID().slice(0, 8)}`, demo: true }
+function demoDeposit(): Deposit {
+  return { amountCents: DEPOSIT_CENTS, reference: `demo_${crypto.randomUUID().slice(0, 8)}`, demo: true }
 }
 
 function eventDescription(b: BookingRequest, deposit: Deposit): string {
@@ -110,7 +110,7 @@ export async function POST(request: Request): Promise<Response> {
     // Production must never promise a slot it did not book or take a deposit it did not charge.
     if (process.env.VERCEL_ENV === 'production') return json(503, { error: 'booking_not_connected' })
 
-    const deposit = demoDeposit(booking.service)
+    const deposit = demoDeposit()
     const confirmed = { start: booking.start.toISOString(), end: end.toISOString(), deposit }
     // Previews confirm without booking anything until Google is connected.
     if (!isGoogleConfigured()) return json(201, { ...confirmed, invited: false })

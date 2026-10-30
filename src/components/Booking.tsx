@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type FormEvent } from 'react'
-import { BOOKABLE_SERVICES, TIME_ZONE, depositCents, type BookableService } from '../booking/config'
+import { BOOKABLE_SERVICES, DEPOSIT_CENTS, TIME_ZONE, type BookableService } from '../booking/config'
 import { BOOKING_WEEK_COUNT, bookingWeek } from '../booking/slots'
 import { formatPrice } from '../data/products'
 import styles from './Booking.module.css'
@@ -428,12 +428,12 @@ export default function Booking() {
                   <dd>{formatPrice(state.service.priceCents)}</dd>
                 </div>
                 <div className={styles.priceDue}>
-                  <dt>Deposit due now (50%)</dt>
-                  <dd>{formatPrice(depositCents(state.service))}</dd>
+                  <dt>Deposit due now</dt>
+                  <dd>{formatPrice(DEPOSIT_CENTS)}</dd>
                 </div>
                 <div>
                   <dt>Balance at your appointment</dt>
-                  <dd>{formatPrice(state.service.priceCents - depositCents(state.service))}</dd>
+                  <dd>{formatPrice(state.service.priceCents - DEPOSIT_CENTS)}</dd>
                 </div>
               </dl>
               <label className={styles.check}>
@@ -449,7 +449,7 @@ export default function Booking() {
               <button type="submit" className={styles.primary}>
                 {state.step === 'submitting'
                   ? 'Paying…'
-                  : `Pay ${formatPrice(depositCents(state.service))} deposit`}
+                  : `Pay ${formatPrice(DEPOSIT_CENTS)} deposit`}
               </button>
             </fieldset>
           </form>
