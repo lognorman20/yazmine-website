@@ -48,6 +48,14 @@ test('services cheaper than the $60 deposit are paid in full up front', () => {
   assert.equal(depositCents(findService('loc-reattachment')!), 2500)
 })
 
+test('requests BotID flags as a bot are rejected before anything is booked', async (t) => {
+  process.env.BOTID_DEV_BYPASS = 'BAD-BOT'
+  t.after(() => delete process.env.BOTID_DEV_BYPASS)
+  const response = await book({})
+  assert.equal(response.status, 403)
+  assert.deepEqual(await response.json(), { error: 'bot_detected' })
+})
+
 test('production refuses to book until real payments are connected', async (t) => {
   process.env.VERCEL_ENV = 'production'
   t.after(() => delete process.env.VERCEL_ENV)

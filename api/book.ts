@@ -1,3 +1,4 @@
+import { checkBotId } from 'botid/server'
 import { TIME_ZONE, depositCents, serviceTitle, type BookableService } from '../src/booking/config.ts'
 import { zonedDate } from '../src/booking/slots.ts'
 import { fetchSlots, parseBookableDate, parseService } from './_booking.ts'
@@ -87,7 +88,16 @@ function eventDescription(b: BookingRequest, deposit: Deposit): string {
   ].join('\n')
 }
 
+/** Vercel BotID verdict. Off Vercel it always says human unless BOTID_DEV_BYPASS=BAD-BOT simulates a bot. */
+async function isBot(): Promise<boolean> {
+  const bypass = process.env.BOTID_DEV_BYPASS === 'BAD-BOT' ? 'BAD-BOT' : 'HUMAN'
+  const verdict = await checkBotId({ developmentOptions: { bypass } })
+  return verdict.isBot
+}
+
 export async function POST(request: Request): Promise<Response> {
+  if (await isBot()) return json(403, { error: 'bot_detected' })
+
   const now = new Date()
   const body: unknown = await request.json().catch(() => null)
   const parsed = parseBooking(body, now)
