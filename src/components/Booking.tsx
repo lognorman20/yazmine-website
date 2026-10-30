@@ -413,7 +413,7 @@ export default function Booking() {
                 <input name="website" tabIndex={-1} autoComplete="off" />
               </label>
               <button type="submit" className={styles.primary}>
-                Continue to deposit
+                Continue
               </button>
             </fieldset>
           </form>
