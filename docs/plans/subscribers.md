@@ -1,8 +1,8 @@
 # Subscriber list plan
 
-Visitors sign up for announcements by email, text, or both. Yazmine sends email announcements from Kit and text blasts from a private admin page that sends through Twilio. A Neon Postgres database is the single source of truth for every contact and every consent. Kit mirrors the email-subscribed contacts. Twilio holds no list. Opt-outs that start in Kit or Twilio come back through webhooks and land in the database. The program enforces one rule. No message goes to a contact whose consent row for that channel is missing or opted out.
+Visitors join an email newsletter from a popup. Email is required. A phone number is optional, and a visitor who gives one can tick a separate box agreeing to texts once texting starts. Version one sends email only. Yazmine sends announcements from Kit. A Neon Postgres database is the single source of truth for every contact and every consent. Kit mirrors the email-subscribed contacts, including the phone number and SMS opt-in as custom fields so Yazmine can see them. Opt-outs that start in Kit come back through a webhook and land in the database. The program enforces one rule. No message goes to a contact whose consent row for that channel is missing or opted out.
 
-PRs in order. SUB-1 builds the contact store. SUB-2 adds the signup popup and the Kit mirror. SUB-3 adds the Kit webhook and the daily repair job. SUB-4 adds Twilio, the STOP webhook, and the admin page.
+PRs in order. SUB-1 builds the contact store. SUB-2 adds the signup popup and the Kit mirror. SUB-3 adds the Kit webhook and the daily repair job. SUB-4, text blasts through Twilio, is deferred past version one and kept at the end of this plan for later.
 
 ## How to read this
 
@@ -17,7 +17,7 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 ### Arm the program
 
 - [ ] State the protocol and this plan to the operator, then stop. Start execution only on the operator's explicit go.
-- [ ] On the operator's go, write this exact text into the standing orders and restate it in your todolist. "Plan `docs/plans/subscribers.md`. PRs SUB-1, SUB-2, SUB-3, SUB-4 in that order, stacked on `staging`. A PR is verified only when its unit, live, and perf boxes are all checked. The operator merges every PR. Done when all four PRs are stack-ready with a clean verdict at their head SHA."
+- [ ] On the operator's go, write this exact text into the standing orders and restate it in your todolist. "Plan `docs/plans/subscribers.md`. PRs SUB-1, SUB-2, SUB-3 in that order, stacked on `staging`. SUB-4 is deferred and out of scope. A PR is verified only when its unit, live, and perf boxes are all checked. The operator merges every PR. Done when all three PRs are stack-ready with a clean verdict at their head SHA."
 - [ ] Read these from the installed plugin at program start. Re-read them at every tick.
   - [ ] `skills/poteto-mode/playbooks/autopilot-stack.md`
   - [ ] `skills/swarm/SKILL.md`
@@ -32,13 +32,13 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 
 ### Operator items outside the stack
 
-These need the operator's accounts and money. Start them now because carrier approval takes days to weeks.
+These need the operator's accounts.
 
 - [ ] Provision Neon Postgres through the Vercel Marketplace on project `lusciousbyyazmine`. Evidence is `DATABASE_URL` in `vercel env ls`. Pull it into `.env.local` with `vercel env pull`.
 - [ ] Create a Kit account and an API key with write access. Evidence is `KIT_API_KEY` in `vercel env ls`.
-- [ ] Create a Twilio account, buy one local number, and create a Messaging Service with Advanced Opt-Out on. Evidence is `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_MESSAGING_SERVICE_SID` in `vercel env ls`.
-- [ ] Submit A2P 10DLC brand and campaign registration in the Twilio console. Use the opt-in text from SUB-2 and a screenshot of the live form. Evidence is the campaign status `VERIFIED`.
-- [ ] Set `ADMIN_PASSWORD` and `CRON_SECRET` in `vercel env` for Production and Preview.
+- [ ] In Kit, create the custom fields `phone` and `sms_opt_in`. Evidence is both keys in the response of `GET /v4/custom_fields`.
+- [ ] Set `CRON_SECRET` in `vercel env` for Production and Preview.
+- [ ] After SUB-3 deploys, run `scripts/kit-register-webhook.mjs` and set `KIT_WEBHOOK_SECRET` from its output.
 
 ### Spawn owners
 
@@ -47,9 +47,8 @@ These need the operator's accounts and money. Start them now because carrier app
   - [ ] SUB-1 is first. It branches from `staging`.
   - [ ] SUB-2 after SUB-1.
   - [ ] SUB-3 after SUB-2.
-  - [ ] SUB-4 after SUB-1. It stacks on SUB-3 so the chain stays linear, and the owner can start it once SUB-1 is code-ready because the files are disjoint from SUB-2 and SUB-3.
-- [ ] Hold the file boundaries. SUB-1 touches only `db/**`, `api/_db.ts`, `api/_contacts.ts`, `api/_contacts.test.ts`, `scripts/db-migrate.mjs`, `vite.config.ts`, `package.json`, `package-lock.json`, and `.env.example`. SUB-2 touches only `api/subscribe*.ts`, `api/_kit.ts`, `src/signup/**`, `src/components/SignupModal*`, `src/components/Footer.tsx`, and `src/App.tsx`. SUB-3 touches only `api/kit-webhook*.ts`, `api/cron/**`, and `vercel.json`. SUB-4 touches only `api/_twilio.ts`, `api/sms-webhook*.ts`, `api/blast*.ts`, `api/admin-stats.ts`, `admin.html`, and `src/admin/**`. A PR that needs a line in another PR's file reports it to the root instead.
-- [ ] Hold the review gate. SUB-2 and SUB-4 change an interaction. They wait for the operator's review in chat with screenshots and a video before merge.
+- [ ] Hold the file boundaries. SUB-1 touches only `db/**`, `api/_db.ts`, `api/_contacts.ts`, `api/_contacts.test.ts`, `scripts/db-migrate.mjs`, `vite.config.ts`, `package.json`, `package-lock.json`, and `.env.example`. SUB-2 touches only `api/subscribe*.ts`, `api/_kit.ts`, `src/signup/**`, `src/components/SignupModal*`, `src/components/Footer.tsx`, and `src/App.tsx`. SUB-3 touches only `api/kit-webhook*.ts`, `api/cron/**`, and `vercel.json`. A PR that needs a line in another PR's file reports it to the root instead.
+- [ ] Hold the review gate. SUB-2 changes an interaction. It waits for the operator's review in chat with screenshots and a video before merge.
 
 ### PR mechanics, for every PR
 
@@ -93,12 +92,12 @@ Each live lane runs in its own worktree at the PR head. Drive through the skill 
 
 **Build.**
 
-- [ ] Write `db/schema.sql` with tables `contacts`, `blasts`, and `blast_recipients` per Appendix E. Every statement uses `IF NOT EXISTS` so the migration reruns safely.
+- [ ] Write `db/schema.sql` with the `contacts` table per Appendix E. The `blasts` and `blast_recipients` tables wait for SUB-4. Every statement uses `IF NOT EXISTS` so the migration reruns safely.
 - [ ] Write `scripts/db-migrate.mjs`. It applies `db/schema.sql` to `DATABASE_URL` with `@neondatabase/serverless` and prints `schema applied`.
 - [ ] Write `api/_db.ts`. It exports one `sql` tagged-template function. Production uses `neon(process.env.DATABASE_URL)`. Tests inject an in-memory `@electric-sql/pglite` instance with the same schema.
-- [ ] Write `api/_contacts.ts` around the types in Appendix E. Export `parseSignup(body)`, which returns a `Signup` or a field error, and `recordSignup(signup, meta)`, which upserts per the merge rule in Appendix E. Export `markEmailOptOut(email, at)`, `markSmsOptOut(phone, at)`, `markSmsOptIn(phone, at)`, `smsRecipients()`, and `kitPending()`.
+- [ ] Write `api/_contacts.ts` around the types in Appendix E. Export `parseSignup(body)`, which returns a `Signup` or a field error, and `recordSignup(signup, meta)`, which upserts per the merge rule in Appendix E. Export `markEmailOptOut(email, at)` and `kitPending()`. The SMS opt-out functions wait for SUB-4.
 - [ ] Brand `Email` and `E164Phone` in `parseSignup`. Accept US numbers only and normalize to `+1XXXXXXXXXX`.
-- [ ] Teach the `apiRoutes` plugin in `vite.config.ts` to forward the request's real headers and raw body, so the signed webhooks in SUB-3 and SUB-4 verify in dev.
+- [ ] Teach the `apiRoutes` plugin in `vite.config.ts` to forward the request's real headers and raw body, so the signed Kit webhook in SUB-3 verifies in dev.
 - [ ] Add `DATABASE_URL` to `.env.example`.
 
 **You see.**
@@ -108,17 +107,17 @@ Each live lane runs in its own worktree at the PR head. Drive through the skill 
 
 **Verify, unit.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.
 
-- [ ] `api/_contacts.test.ts` gains a case per merge rule in Appendix E. An email-only signup, a phone-only signup, a signup that matches an existing email, one that matches an existing phone, one that matches two different rows, and a re-consent after opt-out that clears `*_opted_out_at`. Run `npm test`.
-- [ ] `parseSignup` rejects a body with no channel, an SMS opt-in without a phone, a non-US phone, and a malformed email. Run `npm test`.
-- [ ] `smsRecipients()` excludes a contact whose `sms_opted_out_at` is set and one whose `sms_consent_at` is null. Run `npm test`.
+- [ ] `api/_contacts.test.ts` gains a case per merge rule in Appendix E. An email-only signup, an email and phone signup with SMS consent, a signup that matches an existing email, one that matches an existing phone, one that matches two different rows, and a re-consent after opt-out that clears `*_opted_out_at`. Run `npm test`.
+- [ ] `parseSignup` rejects a body with no email, an SMS opt-in without a phone, a non-US phone, and a malformed email. Run `npm test`.
+- [ ] A phone given without the SMS box stores the phone with a null `sms_consent_at`. Run `npm test`.
 
 **Verify, live.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Ten lanes on the configured `swarm workers` model at the PR head, per the boot recipe.
 
 - [ ] Lane 1. Regression lane against trunk. Load the site at trunk and at head and book a demo appointment through `/api/book`. Trunk has no contact store, so gate the added migration on head and the unchanged booking flow on both. Save `booking.png`. Pass when both bookings return 200 and the head migration prints `schema applied`.
-- [ ] Lane 2. Run the migration three times on a fresh branch. Save `migrate.png` of the terminal. Pass when all three print `schema applied` and `\dt` lists exactly the three tables.
+- [ ] Lane 2. Run the migration three times on a fresh branch. Save `migrate.png` of the terminal. Pass when all three print `schema applied` and `\dt` lists exactly the `contacts` table.
 - [ ] Lane 3. Insert a row with neither email nor phone through `psql`. Save `constraint.png`. Pass when Postgres rejects it with `contacts_has_channel`.
 - [ ] Lane 4. Call `recordSignup` through a `node --env-file` one-liner with an email-only signup. Save `email-only.png`. Pass when one row exists with `kit_sync_pending = true`.
-- [ ] Lane 5. Same as lane 4 with a phone-only signup. Save `phone-only.png`. Pass when one row exists with `sms_consent_text` set and `kit_sync_pending = false`.
+- [ ] Lane 5. Same as lane 4 with an email, a phone, and SMS consent. Save `email-phone.png`. Pass when one row exists with the phone in E.164 form, `sms_consent_text` set, and `kit_sync_pending = true`.
 - [ ] Lane 6. Sign up the same email twice with different first names. Save `dedupe.png`. Pass when one row exists with the second first name.
 - [ ] Lane 7. Opt out a phone with `markSmsOptOut`, then sign it up again. Save `reconsent.png`. Pass when `sms_opted_out_at` is null and `sms_consent_at` is the newer timestamp.
 - [ ] Lane 8. POST a form-encoded body to a throwaway dev route through the patched `apiRoutes` plugin. Save `raw-body.png`. Pass when the handler echoes the exact raw bytes and the original `Content-Type`.
@@ -159,34 +158,34 @@ Each live lane runs in its own worktree at the PR head. Drive through the skill 
 
 **Build.**
 
-- [ ] Write `api/_kit.ts`. `upsertKitSubscriber(contact)` calls `POST https://api.kit.com/v4/subscribers` with the `X-Kit-Api-Key` header and returns the subscriber `id`. `isKitConfigured()` returns false without `KIT_API_KEY`, and the module then logs instead of calling, matching the demo mode in `api/_google.ts`.
-- [ ] Write `POST` in `api/subscribe.ts`. Parse with `parseSignup`. Reject a filled honeypot field with 200 and no write. Call `recordSignup` with the request IP and the exact consent text. When the contact is email-subscribed, call `upsertKitSubscriber` and set `kit_subscriber_id`, `kit_synced_at`, and `kit_sync_pending = false`. A Kit failure leaves `kit_sync_pending = true` and still returns 200.
+- [ ] Write `api/_kit.ts`. `upsertKitSubscriber(contact)` calls `POST https://api.kit.com/v4/subscribers` with the `X-Kit-Api-Key` header and returns the subscriber `id`. It sends `fields.phone` and `fields.sms_opt_in` (`yes` or `no`), so Yazmine sees both in Kit. `isKitConfigured()` returns false without `KIT_API_KEY`, and the module then logs instead of calling, matching the demo mode in `api/_google.ts`.
+- [ ] Write `POST` in `api/subscribe.ts`. Parse with `parseSignup`. Reject a filled honeypot field with 200 and no write. Call `recordSignup` with the request IP and the exact consent text. Call `upsertKitSubscriber` and set `kit_subscriber_id`, `kit_synced_at`, and `kit_sync_pending = false`. A Kit failure leaves `kit_sync_pending = true` and still returns 200.
 - [ ] Register `/api/subscribe` in `API_ROUTES` in `vite.config.ts` and add `'src/signup/*.test.ts'` to the `test` script in `package.json`. These are the two lines SUB-2 adds outside its boundary, and the root approves them.
 - [ ] Write `src/signup/promptState.ts` per the prompt state in Appendix E. `readPromptState()` and `writePromptState()` wrap `localStorage` in try/catch and fall back to memory for the session when storage throws. `shouldPrompt(state, now)` is a pure function. It returns false for `joined`, false for `dismissed` within 30 days, and true otherwise.
-- [ ] Build `SignupModal` on a native `<dialog>` opened with `showModal()`, so focus trapping, the backdrop, and Escape come from the browser. Fields are first name, email, phone, an email checkbox, and an SMS checkbox. The SMS checkbox label is the consent text in Appendix E, verbatim. Mobile-first CSS from `src/styles/tokens.css`, a full-width sheet on phones and a centered card from the first desktop breakpoint. The submit label names the action, "Sign me up". The close button is an X with `aria-label="Close"`.
+- [ ] Build `SignupModal` on a native `<dialog>` opened with `showModal()`, so focus trapping, the backdrop, and Escape come from the browser. Fields are first name, a required email, and an optional phone. The SMS checkbox appears only once the phone field has a value, and its label is the consent text in Appendix E, verbatim. Submitting the form is the email consent, so there is no email checkbox. Mobile-first CSS from `src/styles/tokens.css`, a full-width sheet on phones and a centered card from the first desktop breakpoint. The submit label names the action, "Sign me up". The close button is an X with `aria-label="Close"`.
 - [ ] Wire the outcomes. A successful submit writes `joined` and replaces the form with a line naming what they signed up for. The X, Escape, or a backdrop click writes `dismissed` with the current time.
 - [ ] In `src/App.tsx`, lazy-load `SignupModal` with `React.lazy` and open it 4 seconds after load when `shouldPrompt` is true. The delay keeps the popup from covering the page before it paints.
 - [ ] Add a text link in `src/components/Footer.tsx` that reads "Get texts and emails from Yazmine". It opens the same modal regardless of the stored state, so someone who dismissed it can still join.
 
 **You see.**
 
-- [ ] A first visit shows the popup after 4 seconds. Submitting email and phone with both boxes checked shows the success line, the Vite log prints `POST /api/subscribe 200`, and the contact appears in Kit's subscriber list.
+- [ ] A first visit shows the popup after 4 seconds. Submitting an email and a phone with the SMS box ticked shows the success line, the Vite log prints `POST /api/subscribe 200`, and the contact appears in Kit's subscriber list with `phone` and `sms_opt_in = yes`.
 - [ ] A reload after joining, or after closing with the X, shows no popup.
 
 **Verify, unit.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.
 
 - [ ] `src/signup/promptState.test.ts` covers no stored state prompting, `joined` never prompting, `dismissed` 29 days ago not prompting, `dismissed` 31 days ago prompting, corrupt JSON prompting, and a throwing `localStorage` falling back to memory. Run `npm test`.
-- [ ] `api/subscribe.test.ts` covers a valid signup, a missing channel returning 400, a filled honeypot writing no row, and a Kit failure leaving `kit_sync_pending = true` with a 200 response. Kit is stubbed through an injected `fetch`. Run `npm test`.
+- [ ] `api/subscribe.test.ts` covers a valid signup, a missing email returning 400, the Kit request carrying `phone` and `sms_opt_in`, a filled honeypot writing no row, and a Kit failure leaving `kit_sync_pending = true` with a 200 response. Kit is stubbed through an injected `fetch`. Run `npm test`.
 
 **Verify, live.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Ten lanes on the configured `swarm workers` model at the PR head, per the boot recipe.
 
 - [ ] Lane 1. Regression lane against trunk. Load the home page in a fresh profile at trunk and at head at 390 px width, and wait 6 seconds. Trunk has no popup, so gate the popup on head and the unchanged page under it on both. Save `first-visit-390.png`. Pass when the page under the popup matches trunk and head shows the popup after about 4 seconds.
 - [ ] Lane 2. In a fresh profile, sign up with email only at 390 px, then reload. Save `email-only.png`. Pass when the success line shows, the row has `kit_subscriber_id` set, and the reload shows no popup.
-- [ ] Lane 3. In a fresh profile, sign up with phone only. Save `phone-only.png`. Pass when the success line shows and Kit has no new subscriber.
+- [ ] Lane 3. In a fresh profile, type a phone, tick the SMS box, and sign up. Save `email-phone.png`. Pass when the success line shows and the Kit subscriber has `phone` set and `sms_opt_in = yes`.
 - [ ] Lane 4. In a fresh profile, close the popup with the X, then reload twice. Save `dismissed.png`. Pass when neither reload shows the popup and `localStorage` holds `dismissed` with a timestamp.
 - [ ] Lane 5. Set the stored `dismissed` timestamp to 31 days ago and reload. Save `dismiss-expired.png`. Pass when the popup shows again.
 - [ ] Lane 6. After dismissing, click the footer link. Save `footer-reopen.png`. Pass when the popup opens and a signup succeeds.
-- [ ] Lane 7. Check the SMS box with the phone empty, then enter `+44 20 7946 0958`. Save `field-errors.png`. Pass when the phone field shows the missing-phone error and then the US-only error, and no request is sent for either.
+- [ ] Lane 7. Submit with the email empty, then enter `+44 20 7946 0958` as the phone. Save `field-errors.png`. Pass when the email field shows the required error, the SMS box stays hidden until the phone has a value, the phone field shows the US-only error, and no request is sent for either.
 - [ ] Lane 8. Set `KIT_API_KEY` to a bad value and sign up by email. Save `kit-down.png`. Pass when the user sees success and the row has `kit_sync_pending = true`.
 - [ ] Lane 9. At 1280 px width, use only the keyboard. Tab through every control, then press Escape. Save `keyboard.png`. Pass when focus stays inside the popup, every control is reachable with visible focus, Escape closes it, and focus returns to the page.
 - [ ] Lane 10. Open the site in a private window with storage blocked. Save `no-storage.png`. Pass when the popup shows once, closing it keeps it closed for the session, and the console has no uncaught errors. Also fill the honeypot through devtools and submit, and pass when the response is 200 and no row is written.
@@ -269,9 +268,9 @@ Each live lane runs in its own worktree at the PR head. Drive through the skill 
 - [ ] Base and verdict are current under the execution playbook and the patch-id rule in `playbooks/shipping.md`.
 - [ ] The root appends SUB-3 to the `staging` stack and the operator lands it bottom-up.
 
-## Send text blasts from the admin page (SUB-4)
+## Later, send text blasts from the admin page (SUB-4)
 
-**Depends on.** SUB-1. Stacks on SUB-3.
+**Depends on.** SUB-3, and the operator's go after version one ships. Deferred out of the current program. Before starting it, add the operator items it needs, which are a Twilio account and number, a Messaging Service with Advanced Opt-Out on, A2P 10DLC registration, and `ADMIN_PASSWORD`. Add the `blasts` and `blast_recipients` tables from Appendix E, and `markSmsOptOut`, `markSmsOptIn`, and `smsRecipients()` to `api/_contacts.ts`.
 
 **Files.**
 
@@ -369,7 +368,9 @@ No prototype branch exists yet. The Kit facts below come from Kit's documentatio
 - **Browser storage is per device (SUB-2).** Someone who joined on a phone sees the popup once on a laptop. The database dedupes by email and phone, so a second signup does no harm.
 - **Kit reactivation (SUB-3).** The create endpoint cannot change state, so a contact who unsubscribed in Kit and signs up again on the site may stay cancelled in Kit. Lane 9 records what Kit does. If Kit stays cancelled, the owner adds a call that resubscribes through a Kit form, or the success line tells the person to confirm by email.
 - **Twilio STOP outranks the site (SUB-4).** A number that texted STOP stays blocked by Twilio's Advanced Opt-Out until it texts START, even after re-consenting on the site. The success line for an SMS re-signup says "Text START to <number> to turn texts back on".
-- **10DLC approval gates real sends.** SUB-4 can land before approval. Blasts to real numbers wait for the campaign to reach `VERIFIED`.
+- **10DLC approval gates the first text (SUB-4).** Registration takes days to weeks and needs a live opt-in page. Registering while the version-one popup is live means texting is ready when the operator wants it.
+- **Phone numbers in Kit tempt manual texting (SUB-2).** Yazmine could text people by hand from Kit's list. Texting is only safe for contacts with `sms_opt_in = yes`.
+- **Consent can feel stale by the first text (SUB-4).** Consent does not expire, but people forget they signed up. The first blast says texts are starting and repeats the STOP instructions.
 - **The admin password is one shared secret (SUB-4).** It is enough for one stylist. If staff grows, swap it for Sign in with Vercel or a per-user login.
 - **Signup spam (SUB-2).** A honeypot stops naive bots. If fake signups show up, add Vercel BotID to `/api/subscribe`.
 - **Dev webhook testing (SUB-3, SUB-4).** Kit rejects loopback URLs. Point real deliveries at a preview deploy or a tunnel such as `cloudflared tunnel --url http://localhost:5173`.
@@ -407,6 +408,7 @@ CREATE TABLE IF NOT EXISTS contacts (
   CONSTRAINT contacts_has_channel CHECK (email IS NOT NULL OR phone IS NOT NULL)
 );
 
+-- SUB-4 adds the next two tables.
 CREATE TABLE IF NOT EXISTS blasts (
   id          uuid PRIMARY KEY,
   body        text NOT NULL,
@@ -428,12 +430,12 @@ type E164Phone = string & { readonly __brand: 'E164Phone' }
 
 type Signup = {
   firstName: string | null
-  email: { address: Email } | null
-  sms: { phone: E164Phone } | null
+  email: Email
+  phone: { number: E164Phone; smsConsent: boolean } | null
 }
 ```
 
-`Signup` makes "SMS consent without a phone" unrepresentable. `parseSignup` is the only code that builds one.
+`Signup` makes "SMS consent without a phone" and "no email" unrepresentable. The `contacts` table still allows a phone-only row so SUB-4 can add phone-only signups later. `parseSignup` is the only code that builds one.
 
 **Subscribed.** Email-subscribed means `email_consent_at IS NOT NULL AND email_opted_out_at IS NULL`. SMS-subscribed means `sms_consent_at IS NOT NULL AND sms_opted_out_at IS NULL`.
 
@@ -448,4 +450,4 @@ type PromptState =
   | { status: 'joined'; at: number }
 ```
 
-**SMS consent text.** "Text me announcements from LusciousbyYazmine. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help." The exact string shown is stored in `sms_consent_text`.
+**SMS consent text.** "Text me announcements from LusciousbyYazmine when texts start. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help." The exact string shown is stored in `sms_consent_text`.
