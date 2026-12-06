@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { BOOKING_URL } from '../data/booking'
 import { HERO_VIDEOS, HEADSHOT_SRC } from '../data/media'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import styles from './Hero.module.css'
@@ -87,7 +88,7 @@ export default function Hero() {
           LusciousbyYazmine
         </h1>
         <p className={styles.tagline}>Locs, braids &amp; natural hair · Brooklyn</p>
-        <a href="#book" className={styles.cta}>
+        <a href={BOOKING_URL} className={styles.cta}>
           Book Now
         </a>
       </div>

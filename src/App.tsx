@@ -5,7 +5,7 @@ import Services from './components/Services'
 import Gallery from './components/Gallery'
 import Products from './components/Products'
 import HoursAndPolicies from './components/HoursAndPolicies'
-import Booking from './components/Booking'
+import BookOnAcuity from './components/BookOnAcuity'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
@@ -24,7 +24,7 @@ export default function App() {
           <Gallery />
           <Products />
           <HoursAndPolicies />
-          <Booking />
+          <BookOnAcuity />
           <Contact />
         </main>
         <Footer />

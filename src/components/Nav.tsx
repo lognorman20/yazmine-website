@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCart } from '../cart/CartContext'
+import { BOOKING_URL } from '../data/booking'
 import { useActiveSection } from '../hooks/useActiveSection'
 import styles from './Nav.module.css'
 
@@ -106,7 +107,7 @@ export default function Nav() {
           ))}
           <li>
             <a
-              href="#book"
+              href={BOOKING_URL}
               className={styles.bookButton}
               onClick={handleNavClick}
             >
