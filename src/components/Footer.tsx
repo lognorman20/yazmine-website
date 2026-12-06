@@ -88,7 +88,7 @@ export default function Footer({ onSignupClick }: { onSignupClick: () => void })
         </ul>
       </nav>
       <button type="button" className={styles.signupLink} onClick={onSignupClick}>
-        Get texts and emails from Yazmine
+        Join my newsletter
       </button>
       <p className={styles.copyright}>
         &copy; {new Date().getFullYear()} LusciousbyYazmine

@@ -11,7 +11,8 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
 import CartProvider from './cart/CartProvider'
-import { createPromptStore, shouldPrompt } from './signup/promptState'
+import SignupBubble from './components/SignupBubble'
+import { createPromptStore, shouldPrompt, type PromptState } from './signup/promptState'
 import styles from './App.module.css'
 
 const SignupModal = lazy(() => import('./components/SignupModal'))
@@ -21,6 +22,7 @@ const PROMPT_DELAY_MS = 4000
 
 export default function App() {
   const [signupOpen, setSignupOpen] = useState(false)
+  const [promptStatus, setPromptStatus] = useState<PromptState['status']>(() => promptStore.read().status)
 
   useEffect(() => {
     if (!shouldPrompt(promptStore.read(), Date.now())) return
@@ -31,8 +33,13 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [])
 
+  function remember(state: PromptState) {
+    promptStore.write(state)
+    setPromptStatus(state.status)
+  }
+
   function closeSignup() {
-    if (promptStore.read().status !== 'joined') promptStore.write({ status: 'dismissed', at: Date.now() })
+    if (promptStore.read().status !== 'joined') remember({ status: 'dismissed', at: Date.now() })
     setSignupOpen(false)
   }
 
@@ -53,9 +60,10 @@ export default function App() {
         <Footer onSignupClick={() => setSignupOpen(true)} />
       </div>
       <CartDrawer />
+      {!signupOpen && promptStatus === 'dismissed' && <SignupBubble onClick={() => setSignupOpen(true)} />}
       {signupOpen && (
         <Suspense fallback={null}>
-          <SignupModal onJoined={() => promptStore.write({ status: 'joined', at: Date.now() })} onClose={closeSignup} />
+          <SignupModal onJoined={() => remember({ status: 'joined', at: Date.now() })} onClose={closeSignup} />
         </Suspense>
       )}
     </CartProvider>
