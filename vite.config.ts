@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 const API_ROUTES: Record<string, 'GET' | 'POST'> = {
   '/api/availability': 'GET',
@@ -23,11 +23,15 @@ function requestLog(): Plugin {
   }
 }
 
-// Vercel serves api/ in production; this runs the same handlers under `vite` so the booking flow works in dev.
+// Vercel serves api/ in production; this runs the same handlers under `vite` so the API works in dev.
 function apiRoutes(): Plugin {
   return {
     name: 'api-routes',
     configureServer(server) {
+      // Handlers read secrets from process.env as they do on Vercel; Vite only exposes VITE_ vars by default.
+      const env = loadEnv(server.config.mode, server.config.root, '')
+      for (const [key, value] of Object.entries(env)) process.env[key] ??= value
+
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')
         const method = API_ROUTES[url.pathname]
@@ -35,14 +39,20 @@ function apiRoutes(): Plugin {
 
         const chunks: Buffer[] = []
         for await (const chunk of req) chunks.push(chunk as Buffer)
-        const request = new Request(url, {
-          method,
-          headers: { 'Content-Type': 'application/json' },
-          body: method === 'POST' ? Buffer.concat(chunks) : undefined,
-        })
+        const rawBody = Buffer.concat(chunks)
+
+        const headers = new Headers()
+        for (const [name, value] of Object.entries(req.headers)) {
+          if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value)
+        }
+        // Vercel sets this from the client socket; signup consent records the IP from it.
+        if (!headers.has('x-forwarded-for') && req.socket.remoteAddress) {
+          headers.set('x-forwarded-for', req.socket.remoteAddress.replace(/^::ffff:/, ''))
+        }
+        const request = new Request(url, { method, headers, body: method === 'GET' ? undefined : rawBody })
 
         const { logger } = server.config
-        if (method === 'POST') logger.info(`  -> ${Buffer.concat(chunks).toString()}`, { timestamp: true })
+        if (method !== 'GET') logger.info(`  -> ${rawBody.toString()}`, { timestamp: true })
 
         try {
           const handlers = await server.ssrLoadModule(`${url.pathname}.ts`)
@@ -50,7 +60,7 @@ function apiRoutes(): Plugin {
           const body = await response.text()
           logger.info(`  <- ${response.status} ${body}`, { timestamp: true })
           res.statusCode = response.status
-          res.setHeader('Content-Type', 'application/json')
+          response.headers.forEach((value, name) => res.setHeader(name, value))
           res.end(body)
         } catch (error) {
           logger.error(`  !! ${url.pathname} threw: ${error instanceof Error ? error.stack : String(error)}`, { timestamp: true })
