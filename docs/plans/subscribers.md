@@ -348,7 +348,7 @@ No prototype branch exists yet. The Kit facts below come from Kit's documentatio
 
 - `POST https://api.kit.com/v4/subscribers` authenticates with `X-Kit-Api-Key`. It creates a new email or updates the first name of an existing one. It does not change a subscriber's state. See [Create a subscriber](https://developers.kit.com/api-reference/subscribers/create-a-subscriber).
 - New webhook endpoints are created with `POST /v4/webhook_endpoints`. The `whsec_` secret is returned once. Deliveries carry `X-Kit-Signature` as HMAC-SHA256 and retry 8 times over about 41 hours. Each delivery holds an `events` array whose items include `data.subscriber.state`. See [Create a webhook endpoint](https://developers.kit.com/api-reference/webhooks/create-a-webhook-endpoint) and the [webhooks overview](https://developers.kit.com/webhooks/overview.md).
-- The exact subscriber event names on the new endpoints and the exact signed content are unproven. The legacy API names them `subscriber.subscriber_unsubscribe`, `subscriber.subscriber_bounce`, and `subscriber.subscriber_complain`. A Kit prototype page names them `subscriber.unsubscribed`, `subscriber.bounced`, and `subscriber.complained`. SUB-3 keys on `data.subscriber.state` so it works under either name.
+- Measured on 2026-12-06. The signed `/v4/webhook_endpoints` API returns 401 to API keys on this account, so SUB-3 uses the legacy `/v4/webhooks` API. A real legacy unsubscribe delivery had no signature header, a body of `{"subscriber": {...}}`, and `state: "active"` even though the event was an unsubscribe. SUB-3 therefore registers one webhook per event and puts the event name and a shared token in each target URL, and ignores `state`.
 
 ## Appendix B. Alternatives rejected
 

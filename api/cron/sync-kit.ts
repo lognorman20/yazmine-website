@@ -1,17 +1,13 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
 import { kitPending } from '../_contacts.ts'
 import { json, serverError } from '../_google.ts'
 import { isKitConfigured, syncToKit } from '../_kit.ts'
-
-function digest(value: string): Buffer {
-  return createHash('sha256').update(value).digest()
-}
+import { secretMatches } from '../_secret.ts'
 
 /** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
 function isAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET
   if (!secret) return false
-  return timingSafeEqual(digest(request.headers.get('authorization') ?? ''), digest(`Bearer ${secret}`))
+  return secretMatches(request.headers.get('authorization'), `Bearer ${secret}`)
 }
 
 /** Daily repair: pushes every contact whose latest signup has not reached Kit. */
