@@ -4,6 +4,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 const API_ROUTES: Record<string, 'GET' | 'POST'> = {
   '/api/availability': 'GET',
   '/api/book': 'POST',
+  '/api/subscribe': 'POST',
 }
 
 // Vite only prints HMR and errors; this prints every dev request so the terminal shows all traffic.

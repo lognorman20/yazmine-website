@@ -39,6 +39,28 @@
   height: 20px;
 }
 
+.signupLink {
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-on-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--brown);
+  text-underline-offset: 4px;
+  transition: color var(--transition-fast);
+  touch-action: manipulation;
+}
+
+.signupLink:hover {
+  color: var(--brown);
+}
+
+.signupLink:focus-visible {
+  outline: 2px solid var(--text-on-ink);
+  outline-offset: 2px;
+}
+
 .copyright {
   font-size: 0.8125rem;
   color: color-mix(in srgb, var(--text-on-ink) 70%, transparent);

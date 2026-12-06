@@ -64,7 +64,7 @@ const SOCIAL_ICONS = {
   Facebook: FacebookIcon,
 } as const
 
-export default function Footer() {
+export default function Footer({ onSignupClick }: { onSignupClick: () => void }) {
   return (
     <footer className={styles.footer}>
       <nav className={styles.socialNav} aria-label="Social media">
@@ -87,6 +87,9 @@ export default function Footer() {
           })}
         </ul>
       </nav>
+      <button type="button" className={styles.signupLink} onClick={onSignupClick}>
+        Get texts and emails from Yazmine
+      </button>
       <p className={styles.copyright}>
         &copy; {new Date().getFullYear()} LusciousbyYazmine
       </p>

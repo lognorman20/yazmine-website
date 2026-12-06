@@ -1,7 +1,7 @@
-import { checkBotId } from 'botid/server'
 import { TIME_ZONE, depositCents, serviceTitle, type BookableService } from '../src/booking/config.ts'
 import { zonedDate } from '../src/booking/slots.ts'
 import { fetchSlots, parseBookableDate, parseService } from './_booking.ts'
+import { isBot } from './_botid.ts'
 import { insertEvent, isGoogleConfigured, json, serverError } from './_google.ts'
 
 type BookingRequest = {
@@ -86,13 +86,6 @@ function eventDescription(b: BookingRequest, deposit: Deposit): string {
     '',
     'Booked via lusciousbyyazmine.vercel.app',
   ].join('\n')
-}
-
-/** Vercel BotID verdict. Off Vercel it always says human unless BOTID_DEV_BYPASS=BAD-BOT simulates a bot. */
-async function isBot(): Promise<boolean> {
-  const bypass = process.env.BOTID_DEV_BYPASS === 'BAD-BOT' ? 'BAD-BOT' : 'HUMAN'
-  const verdict = await checkBotId({ developmentOptions: { bypass } })
-  return verdict.isBot
 }
 
 export async function POST(request: Request): Promise<Response> {
