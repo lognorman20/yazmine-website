@@ -34,10 +34,11 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 
 These need the operator's accounts.
 
-- [ ] Provision Neon Postgres through the Vercel Marketplace on project `lusciousbyyazmine`. Evidence is `DATABASE_URL` in `vercel env ls`. Pull it into `.env.local` with `vercel env pull`.
-- [ ] Create a Kit account and an API key with write access. Evidence is `KIT_API_KEY` in `vercel env ls`.
-- [ ] In Kit, create the custom fields `phone` and `sms_opt_in`. Evidence is both keys in the response of `GET /v4/custom_fields`.
-- [ ] Set `CRON_SECRET` in `vercel env` for Production and Preview.
+- [x] Provision Neon Postgres through the Vercel Marketplace on project `lusciousbyyazmine`. Evidence is `DATABASE_URL` in `vercel env ls`. Pull it into `.env.local` with `vercel env pull`.
+- [x] Create a Kit account and an API key with write access. Evidence is `KIT_API_KEY` in `vercel env ls`.
+- [x] In Kit, create the custom fields `phone` and `sms_opt_in`. Evidence is field IDs 1458857 and 1458858 in `GET /v4/custom_fields`.
+- [x] Set `KIT_API_KEY` per environment. Evidence is `KIT_API_KEY` in `vercel env ls` for Development, Preview, and Production.
+- [x] Set `CRON_SECRET` in `vercel env` for Production and Preview.
 - [ ] After SUB-3 deploys, run `scripts/kit-register-webhook.mjs` and set `KIT_WEBHOOK_SECRET` from its output.
 
 ### Spawn owners
@@ -158,7 +159,7 @@ Each live lane runs in its own worktree at the PR head. Drive through the skill 
 
 **Build.**
 
-- [ ] Write `api/_kit.ts`. `upsertKitSubscriber(contact)` calls `POST https://api.kit.com/v4/subscribers` with the `X-Kit-Api-Key` header and returns the subscriber `id`. It sends `fields.phone` and `fields.sms_opt_in` (`yes` or `no`), so Yazmine sees both in Kit. `isKitConfigured()` returns false without `KIT_API_KEY`, and the module then logs instead of calling, matching the demo mode in `api/_google.ts`.
+- [ ] Write `api/_kit.ts`. `upsertKitSubscriber(contact)` calls `POST https://api.kit.com/v4/subscribers` with the `X-Kit-Api-Key` header and returns the subscriber `id`. It sends `fields.phone` and `fields.sms_opt_in` (`yes` or `no`), so Yazmine sees both in Kit. Outside production it also tags the subscriber `test-signup`, because the development, preview, and production keys all point at the one live Kit account. `isKitConfigured()` returns false without `KIT_API_KEY`, and the module then logs instead of calling, matching the demo mode in `api/_google.ts`.
 - [ ] Write `POST` in `api/subscribe.ts`. Parse with `parseSignup`. Reject a filled honeypot field with 200 and no write. Call `recordSignup` with the request IP and the exact consent text. Call `upsertKitSubscriber` and set `kit_subscriber_id`, `kit_synced_at`, and `kit_sync_pending = false`. A Kit failure leaves `kit_sync_pending = true` and still returns 200.
 - [ ] Register `/api/subscribe` in `API_ROUTES` in `vite.config.ts` and add `'src/signup/*.test.ts'` to the `test` script in `package.json`. These are the two lines SUB-2 adds outside its boundary, and the root approves them.
 - [ ] Write `src/signup/promptState.ts` per the prompt state in Appendix E. `readPromptState()` and `writePromptState()` wrap `localStorage` in try/catch and fall back to memory for the session when storage throws. `shouldPrompt(state, now)` is a pure function. It returns false for `joined`, false for `dismissed` within 30 days, and true otherwise.
@@ -369,6 +370,7 @@ No prototype branch exists yet. The Kit facts below come from Kit's documentatio
 - **Kit reactivation (SUB-3).** The create endpoint cannot change state, so a contact who unsubscribed in Kit and signs up again on the site may stay cancelled in Kit. Lane 9 records what Kit does. If Kit stays cancelled, the owner adds a call that resubscribes through a Kit form, or the success line tells the person to confirm by email.
 - **Twilio STOP outranks the site (SUB-4).** A number that texted STOP stays blocked by Twilio's Advanced Opt-Out until it texts START, even after re-consenting on the site. The success line for an SMS re-signup says "Text START to <number> to turn texts back on".
 - **10DLC approval gates the first text (SUB-4).** Registration takes days to weeks and needs a live opt-in page. Registering while the version-one popup is live means texting is ready when the operator wants it.
+- **Test signups land in the live Kit list (SUB-2).** All three Kit keys belong to account 3036944. Non-production signups carry the `test-signup` tag so Yazmine can exclude or delete them. A separate free Kit account for development removes the risk entirely.
 - **Phone numbers in Kit tempt manual texting (SUB-2).** Yazmine could text people by hand from Kit's list. Texting is only safe for contacts with `sms_opt_in = yes`.
 - **Consent can feel stale by the first text (SUB-4).** Consent does not expire, but people forget they signed up. The first blast says texts are starting and repeats the STOP instructions.
 - **The admin password is one shared secret (SUB-4).** It is enough for one stylist. If staff grows, swap it for Sign in with Vercel or a per-user login.
