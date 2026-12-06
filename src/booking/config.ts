@@ -2,6 +2,14 @@ export const TIME_ZONE = 'America/New_York'
 
 // Mirrors the appointment types on lusciousbyyazmine.as.me (Acuity), in the same order.
 export const BOOKABLE_SERVICES = [
+  { id: 'holiday-ear-neck-retwist', acuityId: 100686420, category: 'Holiday Sale', name: 'Ear/Neck Length Retwist Only', durationMinutes: 150, priceCents: 10000, note: 'Wash included.' },
+  { id: 'holiday-ear-neck-retwist-style', acuityId: 100686466, category: 'Holiday Sale', name: 'Ear/Neck Length Retwist + Style', durationMinutes: 150, priceCents: 13000, note: 'Wash and styling included.' },
+  { id: 'holiday-shoulder-retwist', acuityId: 100686526, category: 'Holiday Sale', name: 'Shoulder Length Retwist Only', durationMinutes: 150, priceCents: 12000, note: 'Locs that rest at or above the shoulders. Wash and comb retwist.' },
+  { id: 'holiday-shoulder-retwist-style', acuityId: 100686704, category: 'Holiday Sale', name: 'Shoulder Length Retwist + Style', durationMinutes: 180, priceCents: 15000, note: 'Locs that rest at or above the shoulders. Wash, comb retwist, and styling.' },
+  { id: 'holiday-past-shoulder-retwist', acuityId: 100686819, category: 'Holiday Sale', name: 'Past Shoulder Length Retwist', durationMinutes: 180, priceCents: 15000, note: 'Locs below the shoulders, up to mid-back/bra strap. Wash and comb retwist.' },
+  { id: 'holiday-past-shoulder-retwist-style', acuityId: 100686891, category: 'Holiday Sale', name: 'Past Shoulder Length Retwist + Style', durationMinutes: 210, priceCents: 18000, note: 'Locs below the shoulders, up to mid-back/bra strap. Wash, comb retwist, and styling.' },
+  { id: 'holiday-lower-back-retwist', acuityId: 100687168, category: 'Holiday Sale', name: 'Lower Back/Waist Length Retwist', durationMinutes: 210, priceCents: 18000, note: 'Locs below the bra strap, to the lower back or waist. Wash and comb retwist.' },
+  { id: 'holiday-lower-back-retwist-style', acuityId: 100687225, category: 'Holiday Sale', name: 'Lower Back/Waist Length Retwist + Style', durationMinutes: 210, priceCents: 21000, note: 'Locs below the bra strap, to the lower back or waist. Wash, comb retwist, and styling.' },
   { id: 'retwist-style-shoulder', acuityId: 62562592, category: 'Loc Retwist + Styling', name: 'Up to Shoulder Length', durationMinutes: 210, priceCents: 17000, note: 'Wash, comb retwist, and styling on your natural locs. No added hair.' },
   { id: 'retwist-style-past-shoulder', acuityId: 62562842, category: 'Loc Retwist + Styling', name: 'Past Shoulder Length', durationMinutes: 300, priceCents: 21000, note: 'Wash, comb retwist, and styling on your natural locs. No added hair.' },
   { id: 'retwist-style-lower-back', acuityId: 97475532, category: 'Loc Retwist + Styling', name: 'Lower Back Length', durationMinutes: 300, priceCents: 25000, note: 'Wash, comb retwist, and styling on your natural locs. No added hair.' },
