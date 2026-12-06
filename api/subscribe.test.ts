@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { after, before, beforeEach, test, type TestContext } from 'node:test'
+import { after, before, beforeEach, test } from 'node:test'
 import type { PGlite } from '@electric-sql/pglite'
+import { stubKit } from './_kitStub.ts'
 import { openTestDb } from './_testDb.ts'
 import { POST } from './subscribe.ts'
 
-type KitCall = { path: string; apiKey: string | null; body: Record<string, unknown> }
 type Row = { email: string; phone: string | null; kit_subscriber_id: string | null; kit_sync_pending: boolean; ip: string | null }
 
 let db: PGlite
@@ -13,24 +13,6 @@ let close: () => Promise<void>
 before(async () => ({ db, close } = await openTestDb()))
 after(() => close())
 beforeEach(() => db.exec('TRUNCATE contacts'))
-
-/** Replaces Kit with a stub that answers like the v4 API, or fails with `failStatus`, and records each call. */
-function stubKit(t: TestContext, failStatus?: number): KitCall[] {
-  const calls: KitCall[] = []
-  process.env.KIT_API_KEY = 'kit_test_key'
-  t.after(() => delete process.env.KIT_API_KEY)
-  t.mock.method(globalThis, 'fetch', async (input: string | URL | Request, init?: RequestInit) => {
-    const url = new URL(input instanceof Request ? input.url : input)
-    assert.equal(url.host, 'api.kit.com', `unexpected request to ${url}`)
-    const path = url.pathname.replace('/v4', '')
-    calls.push({ path, apiKey: new Headers(init?.headers).get('X-Kit-Api-Key'), body: JSON.parse(String(init?.body)) })
-    if (failStatus) return new Response('{"errors":["down"]}', { status: failStatus })
-    if (path === '/subscribers') return Response.json({ subscriber: { id: 4242 } }, { status: 201 })
-    if (path === '/tags') return Response.json({ tag: { id: 77, name: 'test-signup' } })
-    return Response.json({ subscriber: { id: 4242 } }, { status: 201 })
-  })
-  return calls
-}
 
 function subscribe(body: unknown): Promise<Response> {
   return POST(
