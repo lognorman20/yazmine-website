@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { ProductId } from '../data/products'
 import { addCartLine, createCart, fetchCart, fetchCatalog, removeCartLine, updateCartLine } from '../shopify/storefront'
-import { MAX_QUANTITY, type Cart, type CatalogState, type DrawerState, type SyncState } from './cart'
+import { MAX_QUANTITY, type Cart, type CatalogState, type DrawerState, type SyncState, type Variant } from './cart'
 import { CartContext, type CartContextValue } from './CartContext'
 
 const CART_ID_KEY = 'lby-shopify-cart'
@@ -77,18 +76,17 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   }, [chain, storedCartId])
 
   const addToBag = useCallback(
-    (id: ProductId) => {
+    (variant: Variant) => {
       setDrawer('bag')
-      const entry = catalog.status === 'ready' ? catalog.catalog[id] : undefined
-      if (!entry?.availableForSale) return
+      if (!variant.availableForSale) return
       enqueue(async (current) => {
-        if (!current) return createCart(entry.variantId)
-        const line = current.lines.find((cartLine) => cartLine.product.id === id)
+        if (!current) return createCart(variant.id)
+        const line = current.lines.find((cartLine) => cartLine.variantId === variant.id)
         if (line && line.quantity >= MAX_QUANTITY) return current
-        return addCartLine(current.id, entry.variantId)
+        return addCartLine(current.id, variant.id)
       })
     },
-    [catalog, enqueue],
+    [enqueue],
   )
 
   const setQuantity = useCallback(

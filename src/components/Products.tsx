@@ -1,5 +1,7 @@
+import { useState } from 'react'
+import type { CatalogState, Variant } from '../cart/cart'
 import { useCart } from '../cart/CartContext'
-import { PRODUCTS, formatPrice } from '../data/products'
+import { PRODUCTS, formatPrice, type Product } from '../data/products'
 import styles from './Products.module.css'
 
 const INTRO_COPY =
@@ -22,45 +24,82 @@ export default function Products() {
         )}
 
         <div className={styles.grid}>
-          {PRODUCTS.map((product) => {
-            const entry = catalog.status === 'ready' ? catalog.catalog[product.id] : undefined
-            const soldOut = entry?.availableForSale === false
-            return (
-              <article key={product.id} className={styles.product}>
-                <img
-                  className={styles.image}
-                  src={product.image}
-                  alt={product.name}
-                  loading="lazy"
-                  width={900}
-                  height={900}
-                />
-                <div className={styles.productText}>
-                  <h3 className={styles.productName}>{product.name}</h3>
-                  {catalog.status === 'loading' ? (
-                    <p className={styles.price}>
-                      <span className={styles.pricePlaceholder} aria-hidden="true" />
-                      <span className="sr-only">Loading price</span>
-                    </p>
-                  ) : (
-                    entry && <p className={styles.price}>{formatPrice(entry.priceCents)}</p>
-                  )}
-                  <p className={styles.description}>{product.description}</p>
-                  <button
-                    type="button"
-                    className={styles.addButton}
-                    onClick={() => addToBag(product.id)}
-                    disabled={!entry?.availableForSale}
-                    aria-label={soldOut ? `${product.name} is sold out` : `Add ${product.name} to bag`}
-                  >
-                    {soldOut ? 'Sold out' : 'Add to bag'}
-                  </button>
-                </div>
-              </article>
-            )
-          })}
+          {PRODUCTS.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              catalog={catalog}
+              onAdd={addToBag}
+            />
+          ))}
         </div>
       </div>
     </section>
+  )
+}
+
+type ProductCardProps = {
+  product: Product
+  catalog: CatalogState
+  onAdd: (variant: Variant) => void
+}
+
+function ProductCard({ product, catalog, onAdd }: ProductCardProps) {
+  const variants = catalog.status === 'ready' ? (catalog.catalog[product.id] ?? []) : []
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const variant = variants.find((option) => option.id === selectedId) ?? variants[0]
+  const soldOut = variant?.availableForSale === false
+
+  return (
+    <article className={styles.product}>
+      <img
+        className={styles.image}
+        src={product.image}
+        alt={product.name}
+        loading="lazy"
+        width={900}
+        height={900}
+      />
+      <div className={styles.productText}>
+        <h3 className={styles.productName}>{product.name}</h3>
+        {catalog.status === 'loading' ? (
+          <p className={styles.price}>
+            <span className={styles.pricePlaceholder} aria-hidden="true" />
+            <span className="sr-only">Loading price</span>
+          </p>
+        ) : (
+          variant && <p className={styles.price}>{formatPrice(variant.priceCents)}</p>
+        )}
+        <p className={styles.description}>{product.description}</p>
+        {variants.length > 1 && (
+          <fieldset className={styles.sizes}>
+            <legend className="sr-only">{product.name} size</legend>
+            {variants.map((option) => (
+              <label key={option.id} className={styles.size}>
+                <input
+                  type="radio"
+                  name={`${product.id}-size`}
+                  value={option.id}
+                  checked={option.id === variant?.id}
+                  onChange={() => setSelectedId(option.id)}
+                />
+                <span>{option.title}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <button
+          type="button"
+          className={styles.addButton}
+          onClick={() => variant && onAdd(variant)}
+          disabled={!variant?.availableForSale}
+          aria-label={
+            soldOut ? `${product.name} is sold out` : `Add ${[product.name, variant?.title].filter(Boolean).join(', ')} to bag`
+          }
+        >
+          {soldOut ? 'Sold out' : 'Add to bag'}
+        </button>
+      </div>
+    </article>
   )
 }

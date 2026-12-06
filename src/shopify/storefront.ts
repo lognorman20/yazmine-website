@@ -30,7 +30,7 @@ export async function fetchCatalog(): Promise<Catalog> {
       products(first: 20) {
         nodes {
           handle
-          variants(first: 1) { nodes { id availableForSale price { amount } } }
+          variants(first: 10) { nodes { id title availableForSale price { amount } } }
         }
       }
     }

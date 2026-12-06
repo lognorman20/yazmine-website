@@ -5,7 +5,7 @@ export type ProductId =
   | 'batana-butter'
   | 'hydrating-mist'
   | 'satin-bonnet'
-  | 'long-braid-bonnet'
+  | 'long-bonnet'
   | 'satin-durag'
 
 export type Product = {
@@ -43,8 +43,8 @@ export const PRODUCTS: readonly Product[] = [
     description: 'Roomy satin bonnet that protects curls, locs, and silk presses overnight.',
   },
   {
-    id: 'long-braid-bonnet',
-    name: 'Long Braid Bonnet',
+    id: 'long-bonnet',
+    name: 'Long Bonnet',
     image: `${PRODUCT_IMAGE_BASE}/long-bonnet.jpg`,
     description: 'Extra-long satin bonnet with ties, sized for braids and long locs.',
   },

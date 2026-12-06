@@ -147,11 +147,12 @@ function BagStep() {
     <>
       <div className={styles.body}>
         <ul className={styles.lines} aria-label={`Bag, ${formatItemCount(cart.totalQuantity)}`}>
-          {cart.lines.map(({ lineId, product, quantity, lineTotalCents }) => (
+          {cart.lines.map(({ lineId, product, variantTitle, quantity, lineTotalCents }) => (
             <li key={lineId} className={styles.line}>
               <img className={styles.thumb} src={product.image} alt="" width={72} height={72} />
               <div className={styles.lineInfo}>
                 <p className={styles.lineName}>{product.name}</p>
+                {variantTitle && <p className={styles.muted}>{variantTitle}</p>}
                 <p className={styles.muted}>{formatPrice(lineTotalCents / quantity)} each</p>
                 <div className={styles.lineControls}>
                   <div className={styles.stepper} role="group" aria-label={`${product.name} quantity`}>
