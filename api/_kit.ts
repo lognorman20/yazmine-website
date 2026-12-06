@@ -1,3 +1,4 @@
+import { parseEmail, type Email } from '../src/signup/signup.ts'
 import { markKitSynced, type KitContact } from './_contacts.ts'
 
 const KIT_API = 'https://api.kit.com/v4'
@@ -11,22 +12,43 @@ export function isKitConfigured(): boolean {
   return Boolean(process.env.KIT_API_KEY)
 }
 
-async function kitPost<T>(label: string, path: string, body: unknown): Promise<T> {
+const OPTED_OUT_STATES = new Set(['cancelled', 'bounced', 'complained'])
+
+export function isOptedOutState(state: string): boolean {
+  return OPTED_OUT_STATES.has(state)
+}
+
+async function kitRequest(label: string, path: string, init: { method: 'GET' } | { method: 'POST'; body: unknown }): Promise<Response> {
   const response = await fetch(`${KIT_API}${path}`, {
-    method: 'POST',
+    method: init.method,
     headers: {
       'X-Kit-Api-Key': process.env.KIT_API_KEY ?? '',
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: JSON.stringify(body),
+    body: init.method === 'POST' ? JSON.stringify(init.body) : undefined,
     signal: AbortSignal.timeout(10_000),
   })
-  if (!response.ok) {
+  if (!response.ok && response.status !== 404) {
     const detail = await response.text().catch(() => '')
     throw new KitApiError(`${label} failed with ${response.status}: ${detail.slice(0, 500)}`)
   }
+  return response
+}
+
+async function kitPost<T>(label: string, path: string, body: unknown): Promise<T> {
+  const response = await kitRequest(label, path, { method: 'POST', body })
+  if (response.status === 404) throw new KitApiError(`${label} failed with 404`)
   return (await response.json()) as T
+}
+
+/** The subscriber as Kit currently sees it, or null when Kit has no such id. */
+export async function fetchKitSubscriber(id: number): Promise<{ email: Email; state: string } | null> {
+  const response = await kitRequest('Get subscriber', `/subscribers/${id}`, { method: 'GET' })
+  if (response.status === 404) return null
+  const { subscriber } = (await response.json()) as { subscriber: { email_address: unknown; state: unknown } }
+  const email = parseEmail(subscriber.email_address)
+  return email && typeof subscriber.state === 'string' ? { email, state: subscriber.state } : null
 }
 
 /** Creates or updates the Kit subscriber for this contact and returns its Kit id. */

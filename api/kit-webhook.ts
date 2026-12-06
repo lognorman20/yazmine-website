@@ -1,30 +1,23 @@
-import { parseEmail } from '../src/signup/signup.ts'
 import { markEmailOptOut } from './_contacts.ts'
 import { json, serverError } from './_google.ts'
-import { secretMatches } from './_secret.ts'
+import { fetchKitSubscriber, isKitConfigured, isOptedOutState } from './_kit.ts'
 
-// Kit's API-key webhooks are unsigned, carry one event type each, and report the subscriber's state from before
-// the event. So scripts/kit-register-webhook.mjs puts the event name and a shared secret in each target URL.
-const OPT_OUT_EVENTS = new Set(['unsubscribe', 'bounce', 'complain'])
-
+// Kit's API-key webhooks are unsigned, so the body is only a hint. The subscriber's state is read back from
+// Kit with our own key; a forged request can only trigger a lookup.
 export async function POST(request: Request): Promise<Response> {
-  const secret = process.env.KIT_WEBHOOK_SECRET
-  if (!secret) {
-    console.error('KIT_WEBHOOK_SECRET is not set; Kit will retry this delivery')
-    return json(503, { error: 'webhook_not_configured' })
-  }
+  if (!isKitConfigured()) return json(503, { error: 'kit_not_configured' })
 
-  const params = new URL(request.url).searchParams
-  if (!secretMatches(params.get('token'), secret)) return json(401, { error: 'invalid_token' })
-  if (!OPT_OUT_EVENTS.has(params.get('event') ?? '')) return json(200, { ok: true })
-
-  const body = (await request.json().catch(() => null)) as { subscriber?: { email_address?: unknown } } | null
-  const email = parseEmail(body?.subscriber?.email_address)
-  if (!email) return json(400, { error: 'invalid_body' })
+  const body = (await request.json().catch(() => null)) as { subscriber?: { id?: unknown } } | null
+  const id = body?.subscriber?.id
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) return json(400, { error: 'invalid_body' })
 
   try {
-    // markEmailOptOut keeps the first timestamp, so Kit's retries change nothing.
-    await markEmailOptOut(email, new Date())
+    const subscriber = await fetchKitSubscriber(id)
+    if (!subscriber) return json(200, { ok: true })
+    // Kit can deliver before the unsubscribe is visible through its API; a 503 makes Kit retry.
+    if (!isOptedOutState(subscriber.state)) return json(503, { error: 'still_active' })
+    // markEmailOptOut keeps the first timestamp, so retries change nothing.
+    await markEmailOptOut(subscriber.email, new Date())
   } catch (error) {
     return serverError(error)
   }
