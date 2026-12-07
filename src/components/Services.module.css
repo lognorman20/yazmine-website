@@ -8,6 +8,15 @@
   margin: 0 auto;
 }
 
+.eyebrow {
+  margin-bottom: var(--space-xs);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 .heading {
   font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 2.75rem);

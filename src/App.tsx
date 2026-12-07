@@ -3,6 +3,7 @@ import Nav from './components/Nav'
 import LocDoctorBanner from './components/LocDoctorBanner'
 import Hero from './components/Hero'
 import About from './components/About'
+import Experience from './components/Experience'
 import Services from './components/Services'
 import Gallery from './components/Gallery'
 import BatanaFeature from './components/BatanaFeature'
@@ -54,6 +55,7 @@ export default function App() {
           <LocDoctorBanner />
           <About />
           <Hero />
+          <Experience />
           <Services />
           <Gallery />
           <BatanaFeature />

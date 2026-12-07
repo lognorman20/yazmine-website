@@ -23,6 +23,7 @@ export default function Services() {
   return (
     <section id="services" className={styles.services} aria-labelledby="services-heading">
       <div className={styles.inner}>
+        <p className={styles.eyebrow}>Expert Care</p>
         <h2 id="services-heading" className={styles.heading}>
           Our Specialties
         </h2>

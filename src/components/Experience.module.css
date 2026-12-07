@@ -1,0 +1,40 @@
+.section {
+  padding: var(--section-padding-y) var(--section-padding-x);
+  background-color: var(--bg-primary);
+  text-align: center;
+}
+
+.inner {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.heading {
+  margin-top: var(--space-sm);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+.body {
+  margin-top: var(--space-md);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+@media (min-width: 768px) {
+  .body {
+    font-size: 1.125rem;
+  }
+}
