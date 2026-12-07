@@ -4,19 +4,17 @@ import { useCart } from '../cart/CartContext'
 import { PRODUCTS, formatPrice, type Product } from '../data/products'
 import styles from './Products.module.css'
 
-const INTRO_COPY =
-  'Every product here is made by hand in small batches. I source rosemary, fenugreek, batana, and the rest for quality, not shortcuts. That is the work behind the oils, butters, and satin pieces below.'
-
 export default function Products() {
   const { catalog, addToBag } = useCart()
 
   return (
     <section id="products" className={styles.products} aria-labelledby="products-heading">
       <div className={styles.inner}>
+        <p className={styles.eyebrow}>Shop the Collection</p>
         <h2 id="products-heading" className={styles.heading}>
-          Products
+          The Luscious Hair Care Collection
         </h2>
-        <p className={styles.intro}>{INTRO_COPY}</p>
+        <p className={styles.intro}>Healthy hair starts with intentional care.</p>
         {catalog.status === 'error' && (
           <p className={styles.catalogError} role="status">
             The shop is offline right now, so prices and the bag are unavailable.

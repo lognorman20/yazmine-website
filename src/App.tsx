@@ -5,8 +5,10 @@ import Hero from './components/Hero'
 import About from './components/About'
 import Services from './components/Services'
 import Gallery from './components/Gallery'
+import BatanaFeature from './components/BatanaFeature'
 import Products from './components/Products'
 import HoursAndPolicies from './components/HoursAndPolicies'
+import Faq from './components/Faq'
 import Booking from './components/Booking'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -54,8 +56,10 @@ export default function App() {
           <Hero />
           <Services />
           <Gallery />
+          <BatanaFeature />
           <Products />
           <HoursAndPolicies />
+          <Faq />
           <Booking />
           <Contact />
         </main>

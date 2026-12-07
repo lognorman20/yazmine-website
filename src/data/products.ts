@@ -25,7 +25,7 @@ export const PRODUCTS: readonly Product[] = [
   },
   {
     id: 'batana-butter',
-    name: 'Batana Butter',
+    name: 'Authentic Honduran Batana Butter',
     image: `${PRODUCT_IMAGE_BASE}/batana.jpg`,
     description: 'Whipped batana butter for sealing moisture, softening locs, and protecting ends.',
   },
@@ -34,7 +34,7 @@ export const PRODUCTS: readonly Product[] = [
     name: 'Hydrating Mist',
     image: `${PRODUCT_IMAGE_BASE}/mist.jpg`,
     description:
-      'Lightweight daily spray with rosemary, aloe, and lemongrass. Refreshes and moisturizes between wash days.',
+      'Lightweight daily spray made with lemongrass, rosemary, cloves, and water. Refreshes and moisturizes between wash days.',
   },
   {
     id: 'satin-bonnet',
