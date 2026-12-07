@@ -11,9 +11,9 @@ type Status =
 
 const FIELD_ERRORS: Record<SignupField, { field: InputField | 'form'; message: string }> = {
   email: { field: 'email', message: 'Enter your email address, like name@example.com.' },
-  phone: { field: 'phone', message: 'Enter a US phone number with area code, like (212) 555-0142.' },
+  phone: { field: 'phone', message: 'Enter your US phone number with area code, like (212) 555-0142.' },
   firstName: { field: 'firstName', message: 'Keep your first name under 100 characters.' },
-  smsConsent: { field: 'phone', message: 'Add a phone number to get texts.' },
+  smsConsent: { field: 'form', message: 'Something went wrong. Try again.' },
   body: { field: 'form', message: 'Something went wrong. Try again.' },
 }
 
@@ -46,7 +46,6 @@ export default function SignupModal({ onJoined, onClose }: Props) {
     if (status.kind === 'joined') successRef.current?.focus()
   }, [status.kind])
 
-  const hasPhone = phone.trim() !== ''
   const error = status.kind === 'editing' ? status.error : null
 
   function showError(next: { field: InputField | 'form'; message: string }) {
@@ -57,7 +56,7 @@ export default function SignupModal({ onJoined, onClose }: Props) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (status.kind === 'sending') return
-    const body = { firstName, email, phone, smsConsent: hasPhone && smsConsent, website }
+    const body = { firstName, email, phone, smsConsent, website }
     const parsed = parseSignup(body)
     if (parsed.kind === 'invalid') return showError(FIELD_ERRORS[parsed.field])
 
@@ -130,7 +129,9 @@ export default function SignupModal({ onJoined, onClose }: Props) {
           </p>
         ) : (
           <form className={styles.form} onSubmit={submit} noValidate>
-            <p className={styles.lead}>Openings, product drops, and news by email. Add your phone if you want texts once they start.</p>
+            <p className={styles.lead}>
+              Be the first to know about appointment availability, product restocks, exclusive offers and new launches.
+            </p>
 
             <div className={styles.field}>
               <label htmlFor={`${id}-firstName`} className={styles.label}>
@@ -164,28 +165,24 @@ export default function SignupModal({ onJoined, onClose }: Props) {
 
             <div className={styles.field}>
               <label htmlFor={`${id}-phone`} className={styles.label}>
-                Phone <span className={styles.optional}>(optional, US only)</span>
+                Phone <span className={styles.optional}>(US only)</span>
               </label>
               <input
                 {...fieldProps('phone')}
                 type="tel"
                 autoComplete="tel"
                 inputMode="tel"
+                required
                 value={phone}
-                onChange={(event) => {
-                  setPhone(event.target.value)
-                  if (event.target.value.trim() === '') setSmsConsent(false)
-                }}
+                onChange={(event) => setPhone(event.target.value)}
               />
               {fieldError('phone')}
             </div>
 
-            {hasPhone && (
-              <label className={styles.check}>
-                <input type="checkbox" checked={smsConsent} onChange={(event) => setSmsConsent(event.target.checked)} />
-                <span>{SMS_CONSENT_TEXT}</span>
-              </label>
-            )}
+            <label className={styles.check}>
+              <input type="checkbox" checked={smsConsent} onChange={(event) => setSmsConsent(event.target.checked)} />
+              <span>{SMS_CONSENT_TEXT}</span>
+            </label>
 
             <div className={styles.honeypot} aria-hidden="true">
               <label htmlFor={`${id}-website`}>Website</label>

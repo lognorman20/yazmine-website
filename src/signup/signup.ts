@@ -4,6 +4,7 @@ export type E164Phone = string & { readonly __brand: 'E164Phone' }
 export type Signup = {
   firstName: string | null
   email: Email
+  /** The signup form requires a phone, but older contacts and Kit imports have none, so storage still accepts null. */
   phone: { number: E164Phone; smsConsent: boolean } | null
 }
 
@@ -58,16 +59,14 @@ export function parseSignup(body: unknown): ParsedSignup {
   if (!email) return { kind: 'invalid', field: 'email' }
 
   const phoneText = optionalText(raw.phone, 30)
-  if (phoneText === undefined) return { kind: 'invalid', field: 'phone' }
-  const phone = phoneText === null ? null : parseUsPhone(phoneText)
-  if (phoneText !== null && !phone) return { kind: 'invalid', field: 'phone' }
+  const phone = phoneText ? parseUsPhone(phoneText) : null
+  if (!phone) return { kind: 'invalid', field: 'phone' }
 
   if (raw.smsConsent !== undefined && typeof raw.smsConsent !== 'boolean') return { kind: 'invalid', field: 'smsConsent' }
   const smsConsent = raw.smsConsent === true
-  if (smsConsent && !phone) return { kind: 'invalid', field: 'smsConsent' }
 
   const firstName = optionalText(raw.firstName, 100)
   if (firstName === undefined) return { kind: 'invalid', field: 'firstName' }
 
-  return { kind: 'ok', signup: { firstName, email, phone: phone ? { number: phone, smsConsent } : null } }
+  return { kind: 'ok', signup: { firstName, email, phone: { number: phone, smsConsent } } }
 }

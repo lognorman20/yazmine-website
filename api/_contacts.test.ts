@@ -30,10 +30,12 @@ async function rows(): Promise<Row[]> {
   return (await db.query<Row>('SELECT * FROM contacts ORDER BY created_at, email')).rows
 }
 
+/** Parses like the form, but also builds phone-less signups: the form now requires a phone, yet storage must still merge older phone-less contacts. */
 function signup(body: Record<string, unknown>): Signup {
-  const parsed = parseSignup(body)
+  const parsed = parseSignup(body.phone === undefined ? { ...body, phone: '2125550000' } : body)
   assert.equal(parsed.kind, 'ok')
-  return (parsed as { signup: Signup }).signup
+  const result = (parsed as { signup: Signup }).signup
+  return body.phone === undefined ? { ...result, phone: null } : result
 }
 
 const T1 = new Date('2026-12-01T10:00:00Z')

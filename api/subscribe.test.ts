@@ -49,17 +49,17 @@ test('a valid signup saves the contact, mirrors phone and SMS opt-in to Kit, and
   ])
 })
 
-test('an email-only signup tells Kit there is no SMS opt-in', async (t) => {
+test('a signup without the SMS box tells Kit there is no SMS opt-in', async (t) => {
   const calls = stubKit(t)
-  await subscribe({ email: 'ada@example.com' })
-  assert.deepEqual(calls[0].body.fields, { phone: '', sms_opt_in: 'no' })
+  await subscribe({ email: 'ada@example.com', phone: '2125550142' })
+  assert.deepEqual(calls[0].body.fields, { phone: '+12125550142', sms_opt_in: 'no' })
 })
 
 test('production signups are not tagged as tests', async (t) => {
   process.env.VERCEL_ENV = 'production'
   t.after(() => delete process.env.VERCEL_ENV)
   const calls = stubKit(t)
-  assert.equal((await subscribe({ email: 'ada@example.com' })).status, 200)
+  assert.equal((await subscribe({ email: 'ada@example.com', phone: '2125550142' })).status, 200)
   assert.deepEqual(
     calls.map((c) => c.path),
     ['/subscribers'],
@@ -75,9 +75,18 @@ test('a missing email returns 400 and saves nothing', async (t) => {
   assert.equal(calls.length, 0)
 })
 
+test('a missing phone returns 400 and saves nothing', async (t) => {
+  const calls = stubKit(t)
+  const response = await subscribe({ firstName: 'Ada', email: 'ada@example.com' })
+  assert.equal(response.status, 400)
+  assert.deepEqual(await response.json(), { error: 'invalid_request', field: 'phone' })
+  assert.deepEqual(await rows(), [])
+  assert.equal(calls.length, 0)
+})
+
 test('a filled honeypot looks like success but writes no row and calls no Kit', async (t) => {
   const calls = stubKit(t)
-  const response = await subscribe({ email: 'bot@example.com', website: 'http://spam.example' })
+  const response = await subscribe({ email: 'bot@example.com', phone: '2125550142', website: 'http://spam.example' })
   assert.equal(response.status, 200)
   assert.deepEqual(await rows(), [])
   assert.equal(calls.length, 0)
@@ -86,7 +95,7 @@ test('a filled honeypot looks like success but writes no row and calls no Kit', 
 test('a Kit failure still returns 200 and leaves the contact pending for the repair job', async (t) => {
   stubKit(t, 500)
   t.mock.method(console, 'error', () => {})
-  const response = await subscribe({ email: 'ada@example.com' })
+  const response = await subscribe({ email: 'ada@example.com', phone: '2125550142' })
   assert.equal(response.status, 200)
   const [row] = await rows()
   assert.equal(row.kit_sync_pending, true)
@@ -96,7 +105,7 @@ test('a Kit failure still returns 200 and leaves the contact pending for the rep
 test('without a Kit key the signup is saved and stays pending', async (t) => {
   t.mock.method(console, 'info', () => {})
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 599 }))
-  assert.equal((await subscribe({ email: 'ada@example.com' })).status, 200)
+  assert.equal((await subscribe({ email: 'ada@example.com', phone: '2125550142' })).status, 200)
   assert.equal((await rows())[0].kit_sync_pending, true)
   assert.equal(fetchMock.mock.callCount(), 0)
 })

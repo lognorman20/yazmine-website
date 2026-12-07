@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import { parseSignup, parseUsPhone } from './signup.ts'
 
 test('a signup needs an email', () => {
-  assert.deepEqual(parseSignup({ firstName: 'Ada' }), { kind: 'invalid', field: 'email' })
-  assert.deepEqual(parseSignup({ email: '   ' }), { kind: 'invalid', field: 'email' })
+  assert.deepEqual(parseSignup({ firstName: 'Ada', phone: '2125550142' }), { kind: 'invalid', field: 'email' })
+  assert.deepEqual(parseSignup({ email: '   ', phone: '2125550142' }), { kind: 'invalid', field: 'email' })
   assert.deepEqual(parseSignup(null), { kind: 'invalid', field: 'body' })
 })
 
@@ -14,12 +14,10 @@ test('a malformed email is rejected', () => {
   }
 })
 
-test('SMS consent without a phone is rejected', () => {
-  assert.deepEqual(parseSignup({ email: 'ada@example.com', smsConsent: true }), { kind: 'invalid', field: 'smsConsent' })
-  assert.deepEqual(parseSignup({ email: 'ada@example.com', phone: '', smsConsent: true }), {
-    kind: 'invalid',
-    field: 'smsConsent',
-  })
+test('a signup needs a phone', () => {
+  for (const phone of [undefined, null, '', '   ']) {
+    assert.deepEqual(parseSignup({ email: 'ada@example.com', phone, smsConsent: true }), { kind: 'invalid', field: 'phone' }, String(phone))
+  }
 })
 
 test('a non-US phone is rejected', () => {
@@ -39,9 +37,9 @@ test('a valid body parses into a Signup with a lowercased email and trimmed fiel
     kind: 'ok',
     signup: { firstName: 'Ada', email: 'ada@example.com', phone: { number: '+12125550142', smsConsent: true } },
   })
-  assert.deepEqual(parseSignup({ firstName: '', email: 'ada@example.com', phone: '' }), {
+  assert.deepEqual(parseSignup({ firstName: '', email: 'ada@example.com', phone: '2125550142' }), {
     kind: 'ok',
-    signup: { firstName: null, email: 'ada@example.com', phone: null },
+    signup: { firstName: null, email: 'ada@example.com', phone: { number: '+12125550142', smsConsent: false } },
   })
 })
 
