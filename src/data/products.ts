@@ -61,7 +61,8 @@ export const PRODUCTS: readonly Product[] = [
     id: 'the-locsmithing-method',
     name: 'The Locsmithing Method',
     image: `${PRODUCT_IMAGE_BASE}/locsmithing-cover.svg`,
-    description: "Learn Yazmine's approach to loc care and maintenance.",
+    description:
+      'Discover my approach to intentional loc care and maintenance. Expand your knowledge and gain confidence in caring for locs through my digital video lesson.',
     digital: true,
   },
 ]

@@ -1,3 +1,4 @@
+import { BOOKING_URL } from '../data/booking'
 import styles from './LocDoctorBanner.module.css'
 
 export default function LocDoctorBanner() {
@@ -13,7 +14,7 @@ export default function LocDoctorBanner() {
           Specializing in loc maintenance, restoration and natural hair care.
         </p>
         <div className={styles.actions}>
-          <a href="#book" className={styles.primary}>
+          <a href={BOOKING_URL} className={styles.primary}>
             Book an Appointment
           </a>
           <a href="#products" className={styles.secondary}>

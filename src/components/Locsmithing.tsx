@@ -42,8 +42,10 @@ export default function Locsmithing() {
             <h2 id="locsmithing-heading" className={styles.heading}>
               The Locsmithing Method
             </h2>
-            <p className={styles.description}>Learn Yazmine&rsquo;s approach to loc care and maintenance.</p>
-            <p className={styles.format}>Video lesson. The link arrives in your order confirmation email.</p>
+            <p className={styles.description}>
+              Discover my approach to intentional loc care and maintenance. Expand your knowledge and gain confidence in caring for locs through my digital video lesson.
+            </p>
+            <p className={styles.format}>The link to watch arrives in your order confirmation email.</p>
             {catalog.status === 'loading' ? (
               <p className={styles.price}>
                 <span className={styles.pricePlaceholder} aria-hidden="true" />
