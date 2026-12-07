@@ -1,0 +1,90 @@
+.section {
+  padding: var(--section-padding-y) var(--section-padding-x);
+  background-color: var(--bg-secondary);
+}
+
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin-bottom: var(--space-xs);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.heading {
+  margin-bottom: var(--space-lg);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+/* Reviews vary a lot in length, so on wide screens they flow into
+   balanced columns instead of a grid with ragged empty space. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.card {
+  padding: var(--space-md);
+  background-color: var(--bg-primary);
+  border: 1px solid var(--accent-subtle);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.stars svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--accent);
+}
+
+.text {
+  margin-top: var(--space-sm);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.name {
+  margin-top: var(--space-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+@media (min-width: 768px) {
+  .heading {
+    margin-bottom: var(--space-xl);
+  }
+
+  .list {
+    display: block;
+    columns: 2;
+    column-gap: var(--space-md);
+  }
+
+  .card {
+    break-inside: avoid;
+    margin-bottom: var(--space-md);
+    padding: var(--space-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .list {
+    columns: 3;
+  }
+}

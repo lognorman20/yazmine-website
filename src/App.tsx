@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import Nav from './components/Nav'
 import LocDoctorBanner from './components/LocDoctorBanner'
 import Hero from './components/Hero'
+import Reviews from './components/Reviews'
 import About from './components/About'
 import Experience from './components/Experience'
 import Services from './components/Services'
@@ -54,6 +55,7 @@ export default function App() {
         <main>
           <LocDoctorBanner />
           <About />
+          <Reviews />
           <Hero />
           <Experience />
           <Services />
