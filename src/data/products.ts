@@ -7,12 +7,15 @@ export type ProductId =
   | 'satin-bonnet'
   | 'long-bonnet'
   | 'satin-durag'
+  | 'the-locsmithing-method'
 
 export type Product = {
   id: ProductId
   name: string
   image: string
   description: string
+  /** A video sold through Shopify; it gets its own section instead of a card in the shop grid. */
+  digital?: true
 }
 
 export const PRODUCTS: readonly Product[] = [
@@ -53,6 +56,13 @@ export const PRODUCTS: readonly Product[] = [
     name: 'Satin Durag',
     image: `${PRODUCT_IMAGE_BASE}/durag.jpg`,
     description: 'Satin durag with long ties to hold waves and keep edges smooth.',
+  },
+  {
+    id: 'the-locsmithing-method',
+    name: 'The Locsmithing Method',
+    image: `${PRODUCT_IMAGE_BASE}/locsmithing-cover.svg`,
+    description: "Learn Yazmine's approach to loc care and maintenance.",
+    digital: true,
   },
 ]
 

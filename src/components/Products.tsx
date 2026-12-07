@@ -22,7 +22,7 @@ export default function Products() {
         )}
 
         <div className={styles.grid}>
-          {PRODUCTS.map((product) => (
+          {PRODUCTS.filter((product) => !product.digital).map((product) => (
             <ProductCard
               key={product.id}
               product={product}

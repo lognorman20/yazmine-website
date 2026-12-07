@@ -9,6 +9,7 @@ import Services from './components/Services'
 import Gallery from './components/Gallery'
 import BatanaFeature from './components/BatanaFeature'
 import Products from './components/Products'
+import Locsmithing from './components/Locsmithing'
 import HoursAndPolicies from './components/HoursAndPolicies'
 import Faq from './components/Faq'
 import Booking from './components/Booking'
@@ -62,6 +63,7 @@ export default function App() {
           <Gallery />
           <BatanaFeature />
           <Products />
+          <Locsmithing />
           <HoursAndPolicies />
           <Faq />
           <Booking />
