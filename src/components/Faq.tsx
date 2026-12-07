@@ -17,7 +17,7 @@ const FAQS = [
   },
   {
     question: 'How can I pay?',
-    answer: 'Cash or a Square invoice.',
+    answer: 'Cash, Zelle, or a Square invoice.',
   },
 ] as const
 

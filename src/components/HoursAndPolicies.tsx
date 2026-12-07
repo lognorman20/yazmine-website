@@ -13,7 +13,7 @@ const POLICIES = [
   },
   {
     title: 'Payment',
-    body: 'Cash and Square invoices.',
+    body: 'Cash, Zelle, and Square invoices.',
   },
   {
     title: 'Lateness',
