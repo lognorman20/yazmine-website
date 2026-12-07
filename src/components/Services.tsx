@@ -1,46 +1,47 @@
 import styles from './Services.module.css'
 
-const SERVICES = [
-  {
-    name: 'Loc Retwisting',
-    description:
-      'I specialize in loc retwisting. I learned it in college and still focus on it. I check your roots for thinning, buildup, and tension before I retwist.',
-  },
-  {
-    name: 'Braiding & Twists',
-    description:
-      'Box braids, knotless braids, two-strand twists, and cornrow patterns. Styles built to last and stay comfortable on your scalp.',
-  },
-  {
-    name: 'Styling',
-    description:
-      'Wash-and-go sets, silk presses, updos, and looks for work, events, or everyday wear.',
-  },
-  {
-    name: 'Natural Hair Care',
-    description:
-      'I treat thinning roots, product buildup, and damage from harsh relaxers and heavy products. Clarifying washes, moisture treatments, and the oils and butters I make.',
-  },
-] as const
+type Specialty = {
+  name: string
+  description: string
+  /** Comb-outs and house calls have no Acuity booking type yet, so they go to Contact. */
+  action: { label: string; href: string }
+}
+
+const BOOK = { label: 'Book', href: '#book' }
+const ASK = { label: 'Ask Yazmine', href: '#contact' }
+
+const SPECIALTIES: readonly Specialty[] = [
+  { name: 'Loc Maintenance & Styling', description: 'Retwists, barrel twists and protective loc styles.', action: BOOK },
+  { name: 'Loc Repairs & Restoration', description: 'Thinning locs, breakage, reattachments and reconstruction.', action: BOOK },
+  { name: 'Starter Locs', description: 'Begin your loc journey with personalized guidance.', action: BOOK },
+  { name: 'Loc Comb-Outs', description: 'Detangling, wash, deep condition and blow-dry. $150/hr.', action: ASK },
+  { name: 'Natural Hair & Protective Styling', description: 'Braids, twists and natural hair care.', action: BOOK },
+  { name: 'House Calls', description: 'Professional care in your own space. Terms apply.', action: ASK },
+]
 
 export default function Services() {
   return (
     <section id="services" className={styles.services} aria-labelledby="services-heading">
       <div className={styles.inner}>
         <h2 id="services-heading" className={styles.heading}>
-          Services
+          Our Specialties
         </h2>
 
-        <ul className={styles.list}>
-          {SERVICES.map((service, index) => (
-            <li key={service.name} className={styles.item}>
+        <ul className={styles.grid}>
+          {SPECIALTIES.map((specialty, index) => (
+            <li key={specialty.name} className={styles.card}>
               <span className={styles.number} aria-hidden="true">
                 {String(index + 1).padStart(2, '0')}
               </span>
-              <div className={styles.itemContent}>
-                <h3 className={styles.serviceName}>{service.name}</h3>
-                <p className={styles.description}>{service.description}</p>
-              </div>
+              <h3 className={styles.name}>{specialty.name}</h3>
+              <p className={styles.description}>{specialty.description}</p>
+              <a
+                href={specialty.action.href}
+                className={styles.action}
+                aria-label={`${specialty.action.label === 'Book' ? 'Book' : 'Ask Yazmine about'} ${specialty.name}`}
+              >
+                {specialty.action.label}
+              </a>
             </li>
           ))}
         </ul>
