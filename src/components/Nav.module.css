@@ -2,6 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  padding-top: env(safe-area-inset-top);
   background-color: var(--bg-primary);
   border-bottom: 2px solid var(--accent-subtle);
 }
@@ -106,7 +107,7 @@
 .links {
   display: none;
   position: absolute;
-  top: var(--nav-height);
+  top: calc(var(--nav-height) + env(safe-area-inset-top));
   left: 0;
   right: 0;
   flex-direction: column;
@@ -114,7 +115,7 @@
   border-bottom: 1px solid var(--bg-secondary);
   padding: var(--space-md) var(--section-padding-x) var(--space-lg);
   gap: var(--space-xs);
-  max-height: calc(100dvh - var(--nav-height));
+  max-height: calc(100dvh - var(--nav-height) - env(safe-area-inset-top));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
