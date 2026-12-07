@@ -1,0 +1,112 @@
+.banner {
+  padding: var(--space-2xl) var(--section-padding-x);
+  background-color: var(--accent);
+  color: var(--text-on-ink);
+  text-align: center;
+}
+
+.inner {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: var(--space-md);
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 12vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  margin-top: var(--space-md);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.body {
+  margin-top: var(--space-sm);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.primary,
+.secondary {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-sm);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border: 2px solid var(--text-on-ink);
+  transition: background-color var(--transition-base), color var(--transition-base);
+  touch-action: manipulation;
+}
+
+.primary {
+  color: var(--text-primary);
+  background-color: var(--text-on-ink);
+}
+
+.primary:hover {
+  color: var(--text-on-ink);
+  background-color: var(--bg-ink);
+  border-color: var(--bg-ink);
+}
+
+.secondary {
+  color: var(--text-on-ink);
+}
+
+.secondary:hover {
+  color: var(--accent-hover);
+  background-color: var(--text-on-ink);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--text-on-ink);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .banner {
+    padding: var(--space-3xl) var(--section-padding-x);
+  }
+
+  .tagline {
+    font-size: 1.5rem;
+  }
+
+  .body {
+    font-size: 1.125rem;
+  }
+
+  .actions {
+    justify-content: center;
+    margin-top: var(--space-xl);
+  }
+
+  .primary,
+  .secondary {
+    flex: 0 0 auto;
+    padding: 0 var(--space-xl);
+  }
+}

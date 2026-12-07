@@ -52,7 +52,7 @@ export default function Nav() {
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Main navigation">
         <a
-          href="#about"
+          href="#home"
           className={styles.logo}
           onClick={handleNavClick}
         >

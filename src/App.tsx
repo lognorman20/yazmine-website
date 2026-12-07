@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import Nav from './components/Nav'
+import LocDoctorBanner from './components/LocDoctorBanner'
 import Hero from './components/Hero'
 import About from './components/About'
 import Services from './components/Services'
@@ -48,6 +49,7 @@ export default function App() {
       <div className={styles.app}>
         <Nav />
         <main>
+          <LocDoctorBanner />
           <About />
           <Hero />
           <Services />

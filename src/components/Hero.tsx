@@ -83,9 +83,9 @@ export default function Hero() {
       </div>
 
       <div className={styles.content}>
-        <h1 id="hero-heading" className={styles.title}>
+        <h2 id="hero-heading" className={styles.title}>
           LusciousbyYazmine
-        </h1>
+        </h2>
         <p className={styles.tagline}>Locs, braids &amp; natural hair · Brooklyn</p>
         <a href="#book" className={styles.cta}>
           Book Now
