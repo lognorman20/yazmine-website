@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import styles from './Reviews.module.css'
+
+/** Phones show this many until expanded; wider screens always show all. */
+const PHONE_PREVIEW_COUNT = 3
 
 type Review = {
   /** As shown on the review site; text-message reviews have no name. */
@@ -51,6 +55,8 @@ function Stars() {
 }
 
 export default function Reviews() {
+  const [expanded, setExpanded] = useState(false)
+
   return (
     <section id="reviews" className={styles.section} aria-labelledby="reviews-heading">
       <div className={styles.inner}>
@@ -58,9 +64,12 @@ export default function Reviews() {
         <h2 id="reviews-heading" className={styles.heading}>
           What Our Clients Say
         </h2>
-        <ul className={styles.list}>
-          {REVIEWS.map((review) => (
-            <li key={review.text.slice(0, 32)} className={styles.card}>
+        <ul id="reviews-list" className={styles.list}>
+          {REVIEWS.map((review, index) => (
+            <li
+              key={review.text.slice(0, 32)}
+              className={`${styles.card} ${index >= PHONE_PREVIEW_COUNT && !expanded ? styles.collapsed : ''}`}
+            >
               <figure>
                 <Stars />
                 <blockquote className={styles.text}>
@@ -71,6 +80,15 @@ export default function Reviews() {
             </li>
           ))}
         </ul>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-expanded={expanded}
+          aria-controls="reviews-list"
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? 'Show fewer reviews' : 'Show all reviews'}
+        </button>
       </div>
     </section>
   )
