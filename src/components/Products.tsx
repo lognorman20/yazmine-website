@@ -69,34 +69,36 @@ function ProductCard({ product, catalog, onAdd }: ProductCardProps) {
           variant && <p className={styles.price}>{formatPrice(variant.priceCents)}</p>
         )}
         <p className={styles.description}>{product.description}</p>
-        {variants.length > 1 && (
-          <fieldset className={styles.sizes}>
-            <legend className="sr-only">{product.name} size</legend>
-            {variants.map((option) => (
-              <label key={option.id} className={styles.size}>
-                <input
-                  type="radio"
-                  name={`${product.id}-size`}
-                  value={option.id}
-                  checked={option.id === variant?.id}
-                  onChange={() => setSelectedId(option.id)}
-                />
-                <span>{option.title}</span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-        <button
-          type="button"
-          className={styles.addButton}
-          onClick={() => variant && onAdd(variant)}
-          disabled={!variant?.availableForSale}
-          aria-label={
-            soldOut ? `${product.name} is sold out` : `Add ${[product.name, variant?.title].filter(Boolean).join(', ')} to bag`
-          }
-        >
-          {soldOut ? 'Sold out' : 'Add to bag'}
-        </button>
+        <div className={styles.actions}>
+          {variants.length > 1 && (
+            <fieldset className={styles.sizes}>
+              <legend className="sr-only">{product.name} size</legend>
+              {variants.map((option) => (
+                <label key={option.id} className={styles.size}>
+                  <input
+                    type="radio"
+                    name={`${product.id}-size`}
+                    value={option.id}
+                    checked={option.id === variant?.id}
+                    onChange={() => setSelectedId(option.id)}
+                  />
+                  <span>{option.title}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <button
+            type="button"
+            className={styles.addButton}
+            onClick={() => variant && onAdd(variant)}
+            disabled={!variant?.availableForSale}
+            aria-label={
+              soldOut ? `${product.name} is sold out` : `Add ${[product.name, variant?.title].filter(Boolean).join(', ')} to bag`
+            }
+          >
+            {soldOut ? 'Sold out' : 'Add to bag'}
+          </button>
+        </div>
       </div>
     </article>
   )

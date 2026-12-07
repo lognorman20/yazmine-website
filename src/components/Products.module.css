@@ -104,11 +104,18 @@
   color: var(--text-muted);
 }
 
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-self: stretch;
+  margin-top: auto;
+}
+
 .sizes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
-  margin-bottom: var(--space-md);
   padding: 0;
   border: 0;
 }
@@ -152,9 +159,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  align-self: stretch;
   min-height: 44px;
-  margin-top: auto;
   padding: 0 var(--space-md);
   font-size: 0.9375rem;
   font-weight: 500;
@@ -180,6 +185,15 @@
 }
 
 @media (min-width: 768px) {
+  /* Sizes come first in the markup (pick, then add) but sit right of the button here. */
+  .actions {
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-2xl) var(--space-xl);
